@@ -3,6 +3,7 @@ import { DataLakeAttributeForm } from "./DataLakeAttributeForm";
 import { ScheduledAttributeForm } from "./ScheduledAttributeForm";
 import { StaticAttributeForm } from "./StaticAttributeForm";
 import { WebhookAttributeForm } from "./WebhookAttributeForm";
+import { useDataSource } from "../../-store/useDataSourceContext";
 
 export type DataSourceAttributeFormComponent = React.FC<{
   dataSource: DataSource;
@@ -15,13 +16,13 @@ const registry = new Map<DataSourceType, DataSourceAttributeFormComponent>([
   ["webhook", WebhookAttributeForm],
 ]);
 
-export const DataSourceAttributeForm: React.FC<{ dataSource: DataSource }> =
-  function ({ dataSource }) {
-    const FormComponent = registry.get(dataSource.type);
+export const DataSourceAttributeForm: React.FC = function () {
+  const dataSource = useDataSource();
+  const FormComponent = registry.get(dataSource.type);
 
-    if (!FormComponent) {
-      return <>data source attribute form not defined!</>;
-    }
+  if (!FormComponent) {
+    return <>data source attribute form not defined!</>;
+  }
 
-    return <FormComponent dataSource={dataSource} />;
-  };
+  return <FormComponent dataSource={dataSource} />;
+};

@@ -18,9 +18,10 @@ import { DataSourceCardList } from "../../-components/DataSourceCardList";
 import { DataSourceSectionLayout } from "./-components/layout/DataSourceSectionLayout";
 import Tabs from "@mui/material/Tabs";
 import Tab from "@mui/material/Tab";
-import type { DataSource } from "@/types/dataSource";
 import { TabPanelGroup } from "@/components/layout/Tab/TabPanelGroup";
 import { TabPanel } from "@/components/layout/Tab/TabPanel";
+import { DataSourceProvider } from "./-store/DataSourceProvider";
+import { useDataSource } from "./-store/useDataSourceContext";
 
 const token = "placeholder";
 
@@ -58,20 +59,18 @@ function RouteComponent() {
   };
 
   return (
-    <PageComponent
-      dataSource={dataSource}
-      tab={tab as DataSourceTab}
-      onTabChange={handleTabChange}
-    />
+    <DataSourceProvider dataSource={dataSource}>
+      <PageComponent tab={tab as DataSourceTab} onTabChange={handleTabChange} />
+    </DataSourceProvider>
   );
 }
 
 const PageComponent: React.FC<{
-  dataSource: DataSource;
   tab?: DataSourceTab;
   onTabChange: (tab: DataSourceTab) => void;
-}> = function ({ dataSource, tab = DataSourceTab.Configure, onTabChange }) {
+}> = function ({ tab = DataSourceTab.Configure, onTabChange }) {
   const navigate = Route.useNavigate();
+  const dataSource = useDataSource();
   const dataSourcesService = useDataSourcesService();
 
   const handleDeleteClk = async () => {
@@ -140,12 +139,9 @@ const PageComponent: React.FC<{
         <TabPanel value={DataSourceTab.Configure}>
           <Box sx={styles.configureTab}>
             <DataSourceSectionLayout title="Where does the data come from?">
-              <DataSourceCardList
-                selection={dataSource!.type}
-                onSelection={() => {}}
-              />
+              <DataSourceCardList />
             </DataSourceSectionLayout>
-            <DataSourceAttributeForm dataSource={dataSource} />
+            <DataSourceAttributeForm />
           </Box>
         </TabPanel>
         <TabPanel value={DataSourceTab.TestBench}>

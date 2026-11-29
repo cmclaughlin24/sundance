@@ -9,6 +9,7 @@ import StorageIcon from "@mui/icons-material/Storage";
 import AccessAlarm from "@mui/icons-material/AccessAlarm";
 import type { Styles } from "@/types/styles";
 import type { DataSourceType } from "@/types/dataSource";
+import { useDataSource } from "../$dataSourceId/{-$tab}/-store/useDataSourceContext";
 
 const dataSourceTypes: DataSourceTypeCardProps[] = [
   {
@@ -50,22 +51,27 @@ const styles: Styles = {
   }),
 };
 
-export const DataSourceCardList: React.FC<{
-  selection: DataSourceType;
-  onSelection: (type: DataSourceType) => void;
-}> = function ({ selection, onSelection }) {
+export const DataSourceCardList: React.FC<{}> = function () {
+  const dataSource = useDataSource();
+
+  const handleSelection = (_type: DataSourceType) => {
+    // FIXME: Dispatch replace data source type to the store.
+  };
+
   return (
     <CardList
       data={dataSourceTypes}
       keyFn={({ type }) => type}
-      onClick={(prop) => onSelection(prop.type)}
+      onClick={(prop) => handleSelection(prop.type)}
       sx={styles.typesList}
       disableAnimation
     >
       {(props) => (
         <DataSourceTypeCard
           {...props}
-          sx={selection === props.type ? styles.selectedTypeCard : undefined}
+          sx={
+            dataSource.type === props.type ? styles.selectedTypeCard : undefined
+          }
         />
       )}
     </CardList>

@@ -7,6 +7,9 @@ const styles: Styles = {
   section: {
     p: 2.5,
     border: `1px solid ${Border.Primary}`,
+    display: "flex",
+    flexDirection: "column",
+    gap: 2.5,
   },
 };
 
