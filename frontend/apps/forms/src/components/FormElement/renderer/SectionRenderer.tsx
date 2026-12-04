@@ -1,30 +1,36 @@
 import type { ISection, ISectionRepeat } from "@/types/section";
 import { sortPositioned } from "@/utils/position";
-import { ElementRenderer } from "./ElementRenderer";
 import { filterVisible } from "@/utils/filter";
 import { useEvalContext } from "@/store/submission/evalContext";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
 import Box from "@mui/material/Box";
 import { rendererStyles } from "./renderer.style";
-import { sectionVariants } from "./renderer.animations";
 import {
   useSubmissionInstanceActions,
   useSubmissionSectionInstances,
 } from "@/store/submission/useSubmissionContext";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { SectionInstanceProvider } from "@/store/submission/sectionInstanceContext";
 import Button from "@mui/material/Button";
-import { mergeSx } from "merge-sx";
 import Typography from "@mui/material/Typography";
 import * as ArrayUtils from "@/utils/array";
+import {
+  DefaultSectionInstance,
+  RepeatableSectionInstance,
+} from "./SectionInstance";
 
 function requiredInstances(repeat: ISectionRepeat | undefined): number {
   return repeat ? (repeat.minInstances ?? 0) : 1;
 }
 
+function isCollapsed(visibleInstance: number, index: number): boolean {
+  return visibleInstance !== index;
+}
+
 export const SectionRenderer: React.FC<{ section: ISection }> = function ({
   section,
 }) {
+  const [visibleInstance, setVisibleInstance] = useState(0);
   const { addInstance, ensureMinInstances, removeInstance } =
     useSubmissionInstanceActions();
   const evalCtx = useEvalContext();
@@ -39,6 +45,11 @@ export const SectionRenderer: React.FC<{ section: ISection }> = function ({
     }
   }, [ensureMinInstances, section.id, needsInstances, repeat]);
 
+  const handleAdd = () => {
+    addInstance(section.id);
+    setVisibleInstance(instances.length);
+  };
+
   let elements = sortPositioned(section.elements);
   elements = filterVisible(elements, evalCtx);
 
@@ -48,7 +59,7 @@ export const SectionRenderer: React.FC<{ section: ISection }> = function ({
   return (
     <>
       {repeat && (
-        <Box sx={rendererStyles["repeatableSectionActionTitle"]}>
+        <Box sx={rendererStyles["repeatableSectionInstanceTitle"]}>
           <Typography component="h2" sx={{ fontSize: "2.5rem" }}>
             {section.name}
           </Typography>
@@ -73,51 +84,28 @@ export const SectionRenderer: React.FC<{ section: ISection }> = function ({
             instanceId={i.id}
             key={i.id}
           >
-            <Box
-              component={motion.section}
-              variants={sectionVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-              sx={mergeSx(
-                rendererStyles["section"],
-                repeat && rendererStyles["repeatableSection"],
-              )}
-            >
-              {repeat && (
-                <Box sx={rendererStyles["repeatableSectionActionTitle"]}>
-                  <Typography
-                    component="h3"
-                    sx={{ fontSize: "1.25rem", fontWeight: 600 }}
-                  >
-                    {instanceLabel} {idx + 1}
-                  </Typography>
-                  <Button
-                    variant="contained"
-                    color="secondary"
-                    size="small"
-                    onClick={() => removeInstance(section.id, i.id)}
-                    disabled={
-                      repeat.minInstances != null && idx < repeat.minInstances
-                    }
-                  >
-                    Remove
-                  </Button>
-                </Box>
-              )}
-              <AnimatePresence initial={false}>
-                {elements.map((element) => (
-                  <ElementRenderer element={element} key={element.id} />
-                ))}
-              </AnimatePresence>
-            </Box>
+            {repeat ? (
+              <RepeatableSectionInstance
+                instanceLabel={`${instanceLabel} ${idx + 1}`}
+                elements={elements}
+                isCollapsed={isCollapsed(visibleInstance, idx)}
+                onCollapse={() =>
+                  setVisibleInstance((prev) => (prev === idx ? -1 : idx))
+                }
+                canRemove={instances.length > min}
+                onRemove={() => removeInstance(section.id, i.id)}
+              />
+            ) : (
+              <DefaultSectionInstance elements={elements} />
+            )}
           </SectionInstanceProvider>
         ))}
       </AnimatePresence>
       {repeat && (
         <Button
+          type="button"
           variant="outlined"
-          onClick={() => addInstance(section.id)}
+          onClick={handleAdd}
           disabled={
             repeat.maxInstances != null &&
             instances.length === repeat.maxInstances

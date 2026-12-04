@@ -1,8 +1,7 @@
 import type { SxProps, Theme } from "@mui/material/styles";
 import type { Styles } from "@/types/styles";
-import { Border } from "@/constants/colors";
 
-const baseStyles: SxProps<Theme> = {
+export const baseRendererStyles: SxProps<Theme> = {
   display: "flex",
   flexDirection: "column",
   alignItems: "start",
@@ -11,32 +10,21 @@ const baseStyles: SxProps<Theme> = {
 
 export const rendererStyles: Styles = {
   form: {
-    ...baseStyles,
-    maxWidth: "901px",
+    ...baseRendererStyles,
+    maxWidth: "868px",
     position: "relative",
     flex: 1,
     padding: 6.5,
     paddingBottom: 0,
     minHeight: 0,
+    mx: "auto",
   },
-  page: { ...baseStyles, width: "100%" },
-  section: { ...baseStyles, width: "100%" },
-  repeatableSection: {
-    borderLeft: `3px solid ${Border.Primary}`,
-    paddingLeft: 2.5,
-    width: "unset",
-  },
-  repeatableSectionActionTitle: {
+  page: { ...baseRendererStyles, width: "100%" },
+  section: { ...baseRendererStyles, width: "100%" },
+  repeatableSectionInstanceTitle: {
+    width: "100%",
     display: "flex",
-    justifyContent: "space-between",
     alignItems: "center",
-    width: "100%",
-  },
-  repeatableSectionNoInstances: {
-    border: `1px dashed ${Border.Primary}`,
-    borderRadius: 1.5,
-    p: 2.5,
-    width: "100%",
-    boxSizing: "border-box",
+    justifyContent: "space-between",
   },
 };

@@ -2,7 +2,7 @@ import type { Styles } from "@/types/styles";
 
 export const fieldElementLabelStyles: Styles = {
   label: {
-    fontSize: "2.125rem",
+    fontSize: "1.5rem",
     fontWeight: 300,
     letterSpacing: 0,
     lineHeight: 1.18,

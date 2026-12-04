@@ -5,7 +5,7 @@ export const formElementStyles: Styles = {
     marginTop: 2.5,
     padding: 0,
     width: "100%",
-    maxWidth: 1440,
+    maxWidth: 1840,
     display: "flex",
     flexDirection: "column",
   },
