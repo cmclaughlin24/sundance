@@ -6,15 +6,22 @@ import { useMemo } from "react";
 import type { EvalContext } from "@/utils/evaluate";
 import { useTenantId } from "@/store/formDefinition/useFormDefinitionContext";
 
-export function useDataSource(dataSourceRef: IDataSourceRef) {
+export function useDataSource(
+  dataSourceRef: IDataSourceRef,
+  overrides?: EvalContext,
+) {
   const tenantId = useTenantId();
   const evalCtx = useEvalContext();
   const dataSourcesService = useDataSourcesService();
   const accessToken = "placeholder";
 
   const filters = useMemo(
-    () => resolveBindings(dataSourceRef.bindings, evalCtx),
-    [dataSourceRef, evalCtx],
+    () =>
+      resolveBindings(
+        dataSourceRef.bindings,
+        applyOverrides(evalCtx, overrides),
+      ),
+    [dataSourceRef, evalCtx, overrides],
   );
   // NOTE: To protect against unnecessary API calls, the filters need to be serialized. Otherwise,
   // the filters reference value will change each time the evalCtx changes. (we only need to re-query
@@ -61,4 +68,25 @@ function resolveBindings(
   }
 
   return filters;
+}
+
+function applyOverrides(
+  ctx: EvalContext,
+  overrides?: EvalContext,
+): EvalContext {
+  if (!overrides) {
+    return ctx;
+  }
+
+  const merged: EvalContext = { ...ctx };
+  const entries = Object.entries(overrides) as [
+    keyof EvalContext,
+    Record<string, any>,
+  ][];
+
+  for (const [source, values] of entries) {
+    merged[source] = { ...ctx[source], ...values };
+  }
+
+  return merged;
 }

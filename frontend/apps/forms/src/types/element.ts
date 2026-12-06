@@ -11,6 +11,7 @@ export type ElementType =
   | "segmented"
   | "text"
   | "toggle"
+  | "search"
   | "user";
 
 export interface IElement extends IFormObject, HasRules {

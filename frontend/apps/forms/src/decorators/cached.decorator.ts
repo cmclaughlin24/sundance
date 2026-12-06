@@ -1,22 +1,5 @@
-interface CacheEntry<T> {
-  value: T;
-  expires: number | null;
-}
-
-export interface CachedOptions<Args> {
-  /**
-   * The time-to-livve (TTL) for the cached value in milliseconds. After this duration, the cached value
-   * will be considered expired and will be removed from the cache.
-   */
-  ttl?: number;
-
-  /**
-   * A function to generate a unqiue cache key based on teh function arguments.
-   * @param args - The arguments passed to the cached function.
-   * @returns A string representing the cache key.
-   */
-  key?: (args: Args) => string;
-}
+import type { CachedOptions, CacheEntry } from "@/types/cache";
+import { hasHit } from "@/utils/cache";
 
 /**
  * A decorator to cache the result of an asynchronous function based on its arguments.
@@ -104,12 +87,4 @@ export function LegacyCache<Args extends unknown[], Return>(
 
     return descriptor;
   };
-}
-
-function hasHit<T>(hit: CacheEntry<T> | undefined): boolean {
-  if (!hit) {
-    return false;
-  }
-
-  return hit.expires === null || hit.expires > Date.now();
 }

@@ -16,6 +16,7 @@ import { RadioFieldElement } from "../Elements/RadioFieldElement";
 import { SegmentedFieldElement } from "../Elements/SegmentedFieldElement";
 import { ToggleFieldElement } from "../Elements/ToggleFieldElement";
 import { UserFieldElement } from "../Elements/UserFieldElement/UserFieldElement";
+import { SearchFieldElement } from "../Elements/SearchFieldElement/SearchFieldElement";
 
 export type ElementComponent = React.FC<{
   element: IElement;
@@ -27,10 +28,11 @@ const registry = new Map<ElementType, ElementComponent>([
   ["checkbox", CheckboxFieldElement],
   ["date", DateFieldElement],
   ["number", NumberFieldElement],
+  ["radio", RadioFieldElement],
+  ["search", SearchFieldElement],
+  ["segmented", SegmentedFieldElement],
   ["select", SelectFieldElement],
   ["text", TextFieldElement],
-  ["radio", RadioFieldElement],
-  ["segmented", SegmentedFieldElement],
   ["toggle", ToggleFieldElement],
   ["user", UserFieldElement],
 ]);

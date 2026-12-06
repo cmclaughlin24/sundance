@@ -54,6 +54,16 @@ export interface UserElementAttributes extends BaseFieldElementAttributes<void> 
   multiple: boolean;
 }
 
+export interface SearchElementAttributes
+  extends BaseFieldElementAttributes<LookupValue>, HasDataSourceRef {
+  multiple: boolean;
+  placeholder?: string;
+  helpText?: string;
+  data?: ILookup[];
+  minLength?: number;
+  maxLength?: number;
+}
+
 export type ElementAttributes =
   | TextElementAttributes
   | NumberElementAttributes
@@ -63,4 +73,5 @@ export type ElementAttributes =
   | SegmentedElementAttributes
   | RadioElementAttributes
   | ToggleElementAttributes
+  | SearchElementAttributes
   | UserElementAttributes;
