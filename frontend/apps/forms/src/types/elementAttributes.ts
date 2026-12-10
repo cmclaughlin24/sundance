@@ -61,7 +61,6 @@ export interface SearchElementAttributes
   helpText?: string;
   data?: ILookup[];
   minLength?: number;
-  maxLength?: number;
 }
 
 export type ElementAttributes =

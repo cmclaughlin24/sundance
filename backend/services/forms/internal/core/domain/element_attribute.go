@@ -77,6 +77,20 @@ type DateElementAttributes struct {
 	MaxDate *string `desc:"Latest selectable date in ISO 8601 format"`
 }
 
+type SearchElementAttributes struct {
+	BaseElementAttributes
+	Multiple      bool           `desc:"Whether multiple selections are permitted"`
+	Placeholder   string         `desc:"Placeholder text displayed in the input"`
+	HelpText      string         `desc:""`
+	MinLength     *int           `desc:"Minimum allowed characters to trigger a search"`
+	Data          []any          `desc:"Static list of key-value lookup items"`
+	DataSourceRef *DataSourceRef `desc:"Reference to an external data source in the Tenants service"`
+}
+
+func (a *SearchElementAttributes) GetReferencedKeys() []string {
+	return getReferencedKeys(a.DataSourceRef)
+}
+
 func GetElementAttributes[T ElementAttributes](attr ElementAttributes) (T, error) {
 	switch t := attr.(type) {
 	case T:

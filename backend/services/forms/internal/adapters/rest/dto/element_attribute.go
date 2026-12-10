@@ -30,6 +30,9 @@ var attributeParsers = stratreg.New[domain.ElementType, attributeParser]().
 	}).
 	Set(domain.ElementTypeDate, func(data []byte) (domain.ElementAttributes, error) {
 		return parseAttributes[*domain.DateElementAttributes](data)
+	}).
+	Set(domain.ElementTypeSearch, func(data []byte) (domain.ElementAttributes, error) {
+		return parseAttributes[*domain.SearchElementAttributes](data)
 	})
 
 func attributesFromRequest(elementType domain.ElementType, raw any) (domain.ElementAttributes, error) {
@@ -104,6 +107,16 @@ type dateElementAttributesResponse struct {
 	MaxDate *string `json:"maxDate"`
 }
 
+type searchElementAttributesResponse struct {
+	baseElementAttributeResponse
+	Multiple      bool                  `json:"multiple"`
+	Placeholder   string                `json:"placeholder"`
+	HelpText      string                `json:"helpText"`
+	MinLength     *int                  `json:"minLength"`
+	Data          []any                 `json:"data"`
+	DataSourceRef *domain.DataSourceRef `json:"dataSourceRef"`
+}
+
 func elementAttributesToResponse(attr domain.ElementAttributes) any {
 	base := baseElementAttributeResponse{
 		IsRequired: attr.GetIsRequired(),
@@ -147,6 +160,16 @@ func elementAttributesToResponse(attr domain.ElementAttributes) any {
 			baseElementAttributeResponse: base,
 			MinDate:                      t.MinDate,
 			MaxDate:                      t.MaxDate,
+		}
+	case *domain.SearchElementAttributes:
+		return searchElementAttributesResponse{
+			baseElementAttributeResponse: base,
+			Multiple:                     t.Multiple,
+			Placeholder:                  t.Placeholder,
+			HelpText:                     t.HelpText,
+			MinLength:                    t.MinLength,
+			Data:                         t.Data,
+			DataSourceRef:                t.DataSourceRef,
 		}
 	default:
 		return attr

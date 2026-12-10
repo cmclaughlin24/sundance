@@ -27,7 +27,6 @@ export interface BaseSearchFieldElementProps {
   required?: boolean;
   readonly?: boolean;
   minLength?: number;
-  maxLength?: number;
   placeholder?: string;
   helperText?: string;
   defaultValue?: LookupValue | LookupValue[];
@@ -46,7 +45,6 @@ export const BaseSearchFieldElement: React.FC<BaseSearchFieldElementProps> =
     required,
     readonly,
     minLength,
-    maxLength,
     placeholder,
     helperText,
     defaultValue,
@@ -124,7 +122,7 @@ export const BaseSearchFieldElement: React.FC<BaseSearchFieldElementProps> =
       }
 
       if (reason !== "reset") {
-        setSearchTerm(maxLength ? value.slice(0, maxLength) : value);
+        setSearchTerm(value);
       }
     };
 

@@ -18,6 +18,7 @@ const (
 	ElementTypeSelect   ElementType = "select"
 	ElementTypeCheckbox ElementType = "checkbox"
 	ElementTypeDate     ElementType = "date"
+	ElementTypeSearch   ElementType = "search"
 )
 
 var (
@@ -180,6 +181,7 @@ var isValidElementType = validate.NewTypeValidator([]ElementType{
 	ElementTypeSelect,
 	ElementTypeCheckbox,
 	ElementTypeDate,
+	ElementTypeSearch,
 })
 
 func isValidElementAttributes(elementType ElementType, attr ElementAttributes) bool {
@@ -194,6 +196,8 @@ func isValidElementAttributes(elementType ElementType, attr ElementAttributes) b
 		return elementType == ElementTypeCheckbox
 	case *DateElementAttributes:
 		return elementType == ElementTypeDate
+	case *SearchElementAttributes:
+		return elementType == ElementTypeSearch
 	default:
 		return false
 	}

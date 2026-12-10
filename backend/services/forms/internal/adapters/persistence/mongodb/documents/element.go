@@ -90,6 +90,9 @@ var attributeParserStrategies = stratreg.New[domain.ElementType, attributeParser
 	}).
 	Set(domain.ElementTypeDate, func(raw bson.Raw) (domain.ElementAttributes, error) {
 		return parseElementAttributes[*domain.DateElementAttributes](raw)
+	}).
+	Set(domain.ElementTypeSearch, func(raw bson.Raw) (domain.ElementAttributes, error) {
+		return parseElementAttributes[*domain.SearchElementAttributes](raw)
 	})
 
 func unmarshalElementAttributes(elementType domain.ElementType, raw bson.Raw) (domain.ElementAttributes, error) {

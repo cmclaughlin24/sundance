@@ -23,7 +23,8 @@ func Bootstrap(opts ...func(*strategyOptions)) *ports.Strategies {
 		Set(domain.ElementTypeNumber, NewNumberElementDefinitionStrategy(so.logger)).
 		Set(domain.ElementTypeSelect, NewSelectElementDefinitionStrategy(so.logger)).
 		Set(domain.ElementTypeCheckbox, NewCheckboxElementDefinitionStrategy(so.logger)).
-		Set(domain.ElementTypeDate, NewDateElementDefinitionStrategy(so.logger))
+		Set(domain.ElementTypeDate, NewDateElementDefinitionStrategy(so.logger)).
+		Set(domain.ElementTypeSearch, NewSearchElementDefinitionStrategy(so.logger))
 
 	return &ports.Strategies{
 		ElementDefinition: elementDefinitionStrategies,
