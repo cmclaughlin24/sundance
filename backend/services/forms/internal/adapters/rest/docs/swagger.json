@@ -2533,6 +2533,10 @@
                 "attributes": {
                     "type": "object"
                 },
+                "description": {
+                    "type": "string",
+                    "maxLength": 500
+                },
                 "id": {
                     "type": "string"
                 },
@@ -2571,6 +2575,9 @@
             "properties": {
                 "attributes": {
                     "type": "object"
+                },
+                "description": {
+                    "type": "string"
                 },
                 "id": {
                     "type": "string"

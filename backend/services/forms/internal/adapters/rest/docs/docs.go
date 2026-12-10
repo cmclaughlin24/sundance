@@ -2544,6 +2544,10 @@ const docTemplate = `{
                 "attributes": {
                     "type": "object"
                 },
+                "description": {
+                    "type": "string",
+                    "maxLength": 500
+                },
                 "id": {
                     "type": "string"
                 },
@@ -2582,6 +2586,9 @@ const docTemplate = `{
             "properties": {
                 "attributes": {
                     "type": "object"
+                },
+                "description": {
+                    "type": "string"
                 },
                 "id": {
                     "type": "string"

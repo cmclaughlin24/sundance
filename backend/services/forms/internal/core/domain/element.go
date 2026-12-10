@@ -39,13 +39,14 @@ type Element struct {
 	withRules
 }
 
-func NewElement(key, name string, elementType ElementType, attr ElementAttributes, position float32) (*Element, error) {
+func NewElement(key, name, description string, elementType ElementType, attr ElementAttributes, position float32) (*Element, error) {
 	e := &Element{
-		ID:         ElementID(NewID()),
-		Key:        key,
-		Name:       name,
-		Type:       elementType,
-		Attributes: attr,
+		ID:          ElementID(NewID()),
+		Key:         key,
+		Name:        name,
+		Description: description,
+		Type:        elementType,
+		Attributes:  attr,
 		withPosition: withPosition{
 			position: position,
 		},
@@ -61,26 +62,28 @@ func NewElement(key, name string, elementType ElementType, attr ElementAttribute
 func HydrateElement(
 	id ElementID,
 	key,
-	name string,
+	name,
+	description string,
 	elementType ElementType,
 	attr ElementAttributes,
 	position float32,
 	tags []*ElementTagMapping,
 ) *Element {
 	return &Element{
-		ID:         id,
-		Key:        key,
-		Name:       name,
-		Type:       elementType,
-		Attributes: attr,
-		tags:       tags,
+		ID:          id,
+		Key:         key,
+		Name:        name,
+		Description: description,
+		Type:        elementType,
+		Attributes:  attr,
+		tags:        tags,
 		withPosition: withPosition{
 			position: position,
 		},
 	}
 }
 
-func (e *Element) Update(key, name string, elementType ElementType, attr ElementAttributes, position float32) error {
+func (e *Element) Update(key, name, description string, elementType ElementType, attr ElementAttributes, position float32) error {
 	if e == nil {
 		return ErrInvalidElement
 	}
@@ -88,6 +91,7 @@ func (e *Element) Update(key, name string, elementType ElementType, attr Element
 	cpy := *e
 	cpy.Key = key
 	cpy.Name = name
+	cpy.Description = description
 	cpy.Type = elementType
 	cpy.Attributes = attr
 	cpy.position = position

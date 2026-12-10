@@ -234,7 +234,7 @@ func (m *formDefinitionMapper) updateSection(s commands.SectionData, section *do
 }
 
 func (m *formDefinitionMapper) createElement(f commands.ElementData) (*domain.Element, error) {
-	element, err := domain.NewElement(f.Key, f.Name, domain.ElementType(f.Type), f.Attributes, f.Position)
+	element, err := domain.NewElement(f.Key, f.Name, f.Description, domain.ElementType(f.Type), f.Attributes, f.Position)
 	if err != nil {
 		return nil, err
 	}
@@ -267,7 +267,7 @@ func (m *formDefinitionMapper) createElement(f commands.ElementData) (*domain.El
 }
 
 func (m *formDefinitionMapper) updateElement(f commands.ElementData, element *domain.Element) error {
-	if err := element.Update(f.Key, f.Name, domain.ElementType(f.Type), f.Attributes, f.Position); err != nil {
+	if err := element.Update(f.Key, f.Name, f.Description, domain.ElementType(f.Type), f.Attributes, f.Position); err != nil {
 		return err
 	}
 

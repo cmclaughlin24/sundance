@@ -22,7 +22,7 @@ export const FieldElementContainer: React.FC<
       <Box sx={fieldElementContainerStyles["label"]}>
         <FieldElementLabel
           label={element.name}
-          description="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+          description={element.description}
           htmlFor={element.id}
           required={ruleState.required}
         />

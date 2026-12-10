@@ -78,6 +78,9 @@ definitions:
     properties:
       attributes:
         type: object
+      description:
+        maxLength: 500
+        type: string
       id:
         type: string
       key:
@@ -110,6 +113,8 @@ definitions:
     properties:
       attributes:
         type: object
+      description:
+        type: string
       id:
         type: string
       key:

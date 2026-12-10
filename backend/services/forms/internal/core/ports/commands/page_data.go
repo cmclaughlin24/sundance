@@ -29,14 +29,15 @@ type ElementTagMappingData struct {
 }
 
 type ElementData struct {
-	ID         *string
-	Key        string
-	Name       string
-	Type       string
-	Position   float32
-	Attributes domain.ElementAttributes
-	Tags       []ElementTagMappingData
-	Rules      []RuleData
+	ID          *string
+	Key         string
+	Name        string
+	Description string
+	Type        string
+	Position    float32
+	Attributes  domain.ElementAttributes
+	Tags        []ElementTagMappingData
+	Rules       []RuleData
 }
 
 type SectionData struct {

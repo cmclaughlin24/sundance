@@ -8,14 +8,15 @@ import (
 )
 
 type ElementDocument struct {
-	ID         string                       `bson:"_id"`
-	Key        string                       `bson:"key"`
-	Name       string                       `bson:"name"`
-	Type       string                       `bson:"type"`
-	Attributes bson.Raw                     `bson:"attributes"`
-	Position   float32                      `bson:"position"`
-	Tags       []*elementTagMappingDocument `bson:"tags"`
-	Rules      []*ruleDocument              `bson:"rules"`
+	ID          string                       `bson:"_id"`
+	Key         string                       `bson:"key"`
+	Name        string                       `bson:"name"`
+	Description string                       `bson:"description"`
+	Type        string                       `bson:"type"`
+	Attributes  bson.Raw                     `bson:"attributes"`
+	Position    float32                      `bson:"position"`
+	Tags        []*elementTagMappingDocument `bson:"tags"`
+	Rules       []*ruleDocument              `bson:"rules"`
 }
 
 func ToElementDocument(e *domain.Element) (*ElementDocument, error) {
@@ -29,9 +30,10 @@ func ToElementDocument(e *domain.Element) (*ElementDocument, error) {
 	tags := toElementTagMappingDocuments(e.GetTags())
 
 	return &ElementDocument{
-		ID:         string(e.ID),
-		Key:        e.Key,
-		Name:       e.Name,
+		ID:          string(e.ID),
+		Key:         e.Key,
+		Name:        e.Name,
+		Description: e.Description,
 		Type:       string(e.Type),
 		Attributes: attr,
 		Position:   e.GetPosition(),
@@ -52,6 +54,7 @@ func FromElementDocument(e *ElementDocument) (*domain.Element, error) {
 		domain.ElementID(e.ID),
 		e.Key,
 		e.Name,
+		e.Description,
 		elementType,
 		attr,
 		e.Position,
