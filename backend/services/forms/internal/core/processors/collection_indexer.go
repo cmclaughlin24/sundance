@@ -82,7 +82,15 @@ func (idx *collectionIndexer) entityCollection(segments []string, c candidate, k
 
 	// a) Static values fan out across every known path at the tag's depth.
 	if c.etm.HasStaticValue {
-		return slices.Clone(idx.knownPaths[segments[depth-1]]), nil
+		if paths := idx.knownPaths[segments[depth-1]]; len(paths) > 0 {
+			return slices.Clone(idx.knownPaths[segments[depth-1]]), nil
+		}
+
+		if c.value == nil || depth > 1 {
+			return nil, nil
+		}
+
+		return [][]int{{idx.assignRow(segments[0], c)}}, nil
 	}
 
 	// b) Dynamic values with explicit indices map to their native path.
@@ -100,6 +108,10 @@ func (idx *collectionIndexer) entityCollection(segments []string, c candidate, k
 	}
 
 	// c) Fallback for dynamic values without indices: one row per element.
+	if c.value == nil {
+		return nil, nil
+	}
+
 	return [][]int{{idx.assignRow(segments[0], c)}}, nil
 }
 
