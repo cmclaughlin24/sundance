@@ -80,6 +80,10 @@ export function evaluateRules(
     state = { ...state, ...defaultState };
   }
 
+  if (!ArrayUtils.hasLengthGreaterThan(rules, 0)) {
+    return state;
+  }
+
   for (const rule of rules) {
     const result = evaluateRule(rule, evalCtx);
 

@@ -1,9 +1,10 @@
 import type { HasVersion } from "@/utils/version";
 import type { IPage } from "./page";
+import type { HasRules } from "./rule";
 
 export type FormVersionStatus = "draft" | "active" | "retired";
 
-export interface IFormVersion extends HasVersion {
+export interface IFormVersion extends HasVersion, HasRules {
   id: string;
   formId: string;
   status: FormVersionStatus;

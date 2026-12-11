@@ -14,9 +14,16 @@ type CreateFormVersionCommand struct {
 	baseFormVersionCommand
 	Metadata  map[string]string
 	PagesData []PageData
+	RuleData  []RuleData
 }
 
-func NewCreateFormVersionCommand(tenantID string, formID domain.FormID, metadata map[string]string, pages []PageData) *CreateFormVersionCommand {
+func NewCreateFormVersionCommand(
+	tenantID string,
+	formID domain.FormID,
+	metadata map[string]string,
+	pages []PageData,
+	rules []RuleData,
+) *CreateFormVersionCommand {
 	return &CreateFormVersionCommand{
 		baseFormVersionCommand: baseFormVersionCommand{
 			TenantID: tenantID,
@@ -24,6 +31,7 @@ func NewCreateFormVersionCommand(tenantID string, formID domain.FormID, metadata
 		},
 		Metadata:  metadata,
 		PagesData: pages,
+		RuleData:  rules,
 	}
 }
 
@@ -36,6 +44,7 @@ type UpdateFormVersionCommand struct {
 	VersionID domain.FormVersionID `validate:"required"`
 	Metadata  map[string]string
 	PagesData []PageData
+	RuleData  []RuleData
 }
 
 func NewUpdateFormVersionCommand(
@@ -44,6 +53,7 @@ func NewUpdateFormVersionCommand(
 	formID domain.FormID,
 	metadata map[string]string,
 	pages []PageData,
+	rules []RuleData,
 ) *UpdateFormVersionCommand {
 	return &UpdateFormVersionCommand{
 		baseFormVersionCommand: baseFormVersionCommand{
@@ -53,6 +63,7 @@ func NewUpdateFormVersionCommand(
 		VersionID: id,
 		Metadata:  metadata,
 		PagesData: pages,
+		RuleData:  rules,
 	}
 }
 

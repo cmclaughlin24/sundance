@@ -19,66 +19,78 @@ type ruleUpdater interface {
 
 type formDefinitionMapper struct {
 	pageData       []commands.PageData
+	ruleData       []commands.RuleData
 	formKeys       map[string]int
 	expressionKeys map[string]bool
 }
 
-func newFormDefinitionMapper(pageData []commands.PageData) *formDefinitionMapper {
+func newFormDefinitionMapper(pageData []commands.PageData, ruleData []commands.RuleData) *formDefinitionMapper {
 	return &formDefinitionMapper{
 		pageData:       pageData,
+		ruleData:       ruleData,
 		formKeys:       make(map[string]int),
 		expressionKeys: make(map[string]bool),
 	}
 }
 
-func (m *formDefinitionMapper) createFormDefinition() ([]*domain.Page, error) {
+func (m *formDefinitionMapper) createFormDefinition() ([]*domain.Page, []*domain.Rule, error) {
 	pages := make([]*domain.Page, 0, len(m.pageData))
 	for _, p := range m.pageData {
 		page, err := m.createPage(p)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 
 		pages = append(pages, page)
 	}
 
-	if err := m.validate(); err != nil {
-		return nil, err
+	rules, err := m.createRules(m.ruleData)
+	if err != nil {
+		return nil, nil, err
 	}
 
-	return pages, nil
+	if err := m.validate(); err != nil {
+		return nil, nil, err
+	}
+
+	return pages, rules, nil
 }
 
-func (m *formDefinitionMapper) updateFormDefinition(version *domain.FormVersion) ([]*domain.Page, error) {
+func (m *formDefinitionMapper) updateFormDefinition(version *domain.FormVersion) ([]*domain.Page, []*domain.Rule, error) {
 	pages := make([]*domain.Page, 0, len(m.pageData))
 	for _, p := range m.pageData {
 		if p.ID != nil {
 			page := version.GetPage(domain.PageID(*p.ID))
 
 			if page == nil {
-				return nil, fmt.Errorf("%w; page id=%s", common.ErrNotFound, *p.ID)
+				return nil, nil, fmt.Errorf("%w; page id=%s", common.ErrNotFound, *p.ID)
 			}
 
 			if err := m.updatePage(p, page); err != nil {
-				return nil, err
+				return nil, nil, err
 			}
 
 			pages = append(pages, page)
 		} else {
 			page, err := m.createPage(p)
 			if err != nil {
-				return nil, err
+				return nil, nil, err
 			}
 
 			pages = append(pages, page)
 		}
 	}
 
-	if err := m.validate(); err != nil {
-		return nil, err
+	rules, err := m.createRules(m.ruleData)
+	if err != nil {
+		return nil, nil, err
 	}
 
-	return pages, nil
+	if err := m.validate(); err != nil {
+		return nil, nil, err
+	}
+
+	return pages, rules, nil
 }
 
 func (m *formDefinitionMapper) createPage(p commands.PageData) (*domain.Page, error) {

@@ -393,7 +393,7 @@ func (h *Handlers) CreateFormVersion(w http.ResponseWriter, r *http.Request) {
 	}
 
 	resultChan := make(chan result[*domain.FormVersion], 1)
-	command := commands.NewCreateFormVersionCommand(tenantID, formID, body.Metadata, pages)
+	command := commands.NewCreateFormVersionCommand(tenantID, formID, body.Metadata, pages, dto.RequestsToRuleData(body.Rules))
 
 	go func() {
 		defer close(resultChan)
@@ -455,7 +455,7 @@ func (h *Handlers) UpdateFormVersion(w http.ResponseWriter, r *http.Request) {
 	}
 
 	resultChan := make(chan result[*domain.FormVersion], 1)
-	command := commands.NewUpdateFormVersionCommand(tenantID, versionID, formID, body.Metadata, pages)
+	command := commands.NewUpdateFormVersionCommand(tenantID, versionID, formID, body.Metadata, pages, dto.RequestsToRuleData(body.Rules))
 
 	go func() {
 		defer close(resultChan)

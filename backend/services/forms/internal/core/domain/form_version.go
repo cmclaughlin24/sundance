@@ -3,6 +3,7 @@ package domain
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"slices"
 	"time"
 
@@ -28,6 +29,11 @@ var (
 	ErrDuplicateVersion     = errors.New("duplicate version")
 	ErrPublishedByRequired  = errors.New("publishedBy is required")
 	ErrRetiredByRequired    = errors.New("retiredBy is required")
+	ErrInvalidVersionRule   = errors.New("invalid version rule type")
+
+	formVersionRuleTypes = map[RuleType]bool{
+		RuleTypeReadOnly: true,
+	}
 )
 
 type FormVersionID string
@@ -45,6 +51,7 @@ type FormVersion struct {
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
 	pages       PositionElements[*Page]
+	withRules
 	withEvents
 }
 
@@ -221,6 +228,36 @@ func (v *FormVersion) Retire(retiredBy string) error {
 func (v *FormVersion) AddEvent(eventType EventType, payload json.RawMessage) {
 	e := NewEvent(AggregateTypeForm, string(v.FormID), eventType, payload)
 	v.withEvents.AddEvent(e)
+}
+
+func (v *FormVersion) SetRules(rules ...*Rule) error {
+	if err := hasValidFormVersionRules(rules); err != nil {
+		return err
+	}
+
+	return v.withRules.SetRules(rules...)
+}
+
+func (v *FormVersion) ReplaceRules(rules ...*Rule) error {
+	if v.Status != FormVersionStatusDraft {
+		return ErrVersionLocked
+	}
+
+	if err := hasValidFormVersionRules(rules); err != nil {
+		return err
+	}
+
+	return v.withRules.ReplaceRules(rules...)
+}
+
+func hasValidFormVersionRules(rules []*Rule) error {
+	for _, rule := range rules {
+		if allow, ok := formVersionRuleTypes[rule.Type]; !ok || !allow {
+			return fmt.Errorf("rule type %s not supported; %w", rule.Type, ErrInvalidVersionRule)
+		}
+	}
+
+	return nil
 }
 
 var isValidFormVersionStatus = validate.NewTypeValidator([]FormVersionStatus{

@@ -9,6 +9,7 @@ import (
 type UpsertFormVersionRequest struct {
 	Metadata map[string]string `json:"metadata,omitempty"`
 	Pages    []PageRequest     `json:"pages" validate:"dive"`
+	Rules    []RuleRequest     `json:"rules" validate:"dive"`
 }
 
 type FormVersionResponse struct {
@@ -24,6 +25,7 @@ type FormVersionResponse struct {
 	CreatedAt     time.Time                `json:"createdAt"`
 	UpdatedAt     time.Time                `json:"updatedAt"`
 	Pages         []*PageResponse          `json:"pages"`
+	Rules         []*RuleResponse          `json:"rules"`
 }
 
 func FormVersionToResponse(version *domain.FormVersion) *FormVersionResponse {
@@ -38,6 +40,8 @@ func FormVersionToResponse(version *domain.FormVersion) *FormVersionResponse {
 		dtos = append(dtos, PageToResponse(p))
 	}
 
+	rules := RulesToResponse(version.GetRules())
+
 	return &FormVersionResponse{
 		ID:            version.ID,
 		FormID:        version.FormID,
@@ -51,5 +55,6 @@ func FormVersionToResponse(version *domain.FormVersion) *FormVersionResponse {
 		CreatedAt:     version.CreatedAt,
 		UpdatedAt:     version.UpdatedAt,
 		Pages:         dtos,
+		Rules:         rules,
 	}
 }

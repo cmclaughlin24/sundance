@@ -55,6 +55,7 @@ func isBadRequest(err error) bool {
 		errors.Is(err, domain.ErrInvalidVersion) ||
 		errors.Is(err, domain.ErrInvalidVersionStatus) ||
 		errors.Is(err, domain.ErrDuplicateVersion) ||
+		errors.Is(err, domain.ErrInvalidVersionRule) ||
 		errors.Is(err, domain.ErrInvalidPosition) ||
 		errors.Is(err, domain.ErrDuplicatePosition) ||
 		errors.Is(err, domain.ErrInvalidRuleType) ||

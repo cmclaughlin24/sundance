@@ -18,6 +18,7 @@ type FormVersionDocument struct {
 	CreatedAt   time.Time         `bson:"created_at"`
 	UpdatedAt   time.Time         `bson:"updated_at"`
 	Pages       []*PageDocument   `bson:"pages"`
+	Rules       []*ruleDocument   `bson:"rules"`
 }
 
 func ToFormVersionDocument(v *domain.FormVersion) (*FormVersionDocument, error) {
@@ -34,6 +35,8 @@ func ToFormVersionDocument(v *domain.FormVersion) (*FormVersionDocument, error) 
 		pageDocs = append(pageDocs, doc)
 	}
 
+	rules := RulesToDocuments(v.GetRules())
+
 	return &FormVersionDocument{
 		ID:          string(v.ID),
 		FormID:      string(v.FormID),
@@ -47,6 +50,7 @@ func ToFormVersionDocument(v *domain.FormVersion) (*FormVersionDocument, error) 
 		CreatedAt:   v.CreatedAt,
 		UpdatedAt:   v.UpdatedAt,
 		Pages:       pageDocs,
+		Rules:       rules,
 	}, nil
 }
 
@@ -77,6 +81,15 @@ func FromFormVersionDocument(v *FormVersionDocument) (*domain.FormVersion, error
 	}
 
 	if err := version.AddPages(pages...); err != nil {
+		return nil, err
+	}
+
+	rules, err := documentsToRules(v.Rules)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := version.SetRules(rules...); err != nil {
 		return nil, err
 	}
 

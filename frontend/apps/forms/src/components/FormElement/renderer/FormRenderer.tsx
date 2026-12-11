@@ -8,7 +8,11 @@ import { useMemo, useRef, useState, type SubmitEvent } from "react";
 import { useFormValues } from "@/store/submission/useSubmissionContext";
 import { filterVisible } from "@/utils/filter";
 import { EvalContextContext } from "@/store/submission/evalContext";
-import { buildFieldEvalNamespace, type EvalContext } from "@/utils/evaluate";
+import {
+  buildFieldEvalNamespace,
+  evaluateRules,
+  type EvalContext,
+} from "@/utils/evaluate";
 import { rendererStyles } from "./renderer.style";
 import { useForm, useFormVersion } from "@/store/formDefinition";
 import { AnimatePresence } from "motion/react";
@@ -50,10 +54,16 @@ export const FormRenderer: React.FC<FormRendererProps> = function ({
   const page = pages[pageIndex] ?? pages[pageIndex - 1];
   const progress = calculateProgress(formValues, evalCtx, pages);
   const isLastPage = pageIndex === pages.length - 1;
-  const isFormValid = checkFormValidity(formRef.current, progress);
+  const { readonly } = evaluateRules(version!.rules, evalCtx, {
+    readonly: !checkFormValidity(formRef.current, progress),
+  });
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (readonly) {
+      return;
+    }
 
     const submission: ISubmissionSection[] = [];
 
@@ -117,7 +127,7 @@ export const FormRenderer: React.FC<FormRendererProps> = function ({
               <Button
                 variant="contained"
                 type="submit"
-                disabled={!isFormValid}
+                disabled={readonly}
                 form={form.id}
               >
                 {getFormRendererSlotProp("buttons.submit.label", slotProps)}
