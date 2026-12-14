@@ -31,11 +31,11 @@ type RuleExpressionResponse struct {
 	Position         float32                `json:"position"`
 }
 
-func requestsToRuleExpressionData(dtos []*RuleExpressionRequest) []*commands.RuleExpressionData {
-	expressions := make([]*commands.RuleExpressionData, 0, len(dtos))
+func requestsToRuleExpressionData(dtos []*RuleExpressionRequest) []commands.RuleExpressionData {
+	expressions := make([]commands.RuleExpressionData, 0, len(dtos))
 
 	for _, dto := range dtos {
-		expressions = append(expressions, &commands.RuleExpressionData{
+		expressions = append(expressions, commands.RuleExpressionData{
 			Source: commands.RuleExprSourceData{
 				Type: dto.Source.Type,
 				Key:  dto.Source.Key,

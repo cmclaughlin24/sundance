@@ -2495,6 +2495,56 @@ const docTemplate = `{
                 }
             }
         },
+        "ActionRequest": {
+            "type": "object",
+            "required": [
+                "type"
+            ],
+            "properties": {
+                "attributes": {
+                    "type": "object"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "position": {
+                    "type": "number",
+                    "maximum": 50,
+                    "minimum": 0
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
+        "ActionResponse": {
+            "type": "object",
+            "properties": {
+                "attributes": {
+                    "type": "object"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "position": {
+                    "type": "number"
+                },
+                "type": {
+                    "$ref": "#/definitions/ActionType"
+                }
+            }
+        },
+        "ActionType": {
+            "type": "string",
+            "enum": [
+                "set_value",
+                "clear_value"
+            ],
+            "x-enum-varnames": [
+                "ActionTypeSetValue",
+                "ActionTypeClearValue"
+            ]
+        },
         "AttributeDescriptorResponse": {
             "type": "object",
             "properties": {
@@ -2551,6 +2601,12 @@ const docTemplate = `{
                 "id": {
                     "type": "string"
                 },
+                "interactions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/InteractionRequest"
+                    }
+                },
                 "key": {
                     "type": "string",
                     "maxLength": 25
@@ -2592,6 +2648,12 @@ const docTemplate = `{
                 },
                 "id": {
                     "type": "string"
+                },
+                "interactions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/InteractionResponse"
+                    }
                 },
                 "key": {
                     "type": "string"
@@ -2780,6 +2842,63 @@ const docTemplate = `{
                 "FormVersionStatusActive",
                 "FormVersionStatusRetired"
             ]
+        },
+        "InteractionRequest": {
+            "type": "object",
+            "required": [
+                "trigger"
+            ],
+            "properties": {
+                "actions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ActionRequest"
+                    }
+                },
+                "expressions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/RuleExpressionRequest"
+                    }
+                },
+                "id": {
+                    "type": "string"
+                },
+                "position": {
+                    "type": "number",
+                    "maximum": 50,
+                    "minimum": 0
+                },
+                "trigger": {
+                    "type": "string"
+                }
+            }
+        },
+        "InteractionResponse": {
+            "type": "object",
+            "properties": {
+                "actions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ActionResponse"
+                    }
+                },
+                "expressions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/RuleExpressionResponse"
+                    }
+                },
+                "id": {
+                    "type": "string"
+                },
+                "position": {
+                    "type": "number"
+                },
+                "trigger": {
+                    "$ref": "#/definitions/InteractionTrigger"
+                }
+            }
         },
         "InteractionTrigger": {
             "type": "string",

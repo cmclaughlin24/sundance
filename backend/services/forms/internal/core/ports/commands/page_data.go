@@ -18,7 +18,22 @@ type RuleExpressionData struct {
 type RuleData struct {
 	ID          *string
 	Type        string
-	Expressions []*RuleExpressionData
+	Expressions []RuleExpressionData
+}
+
+type InteractionData struct {
+	ID          *string
+	Trigger     string
+	Expressions []RuleExpressionData
+	Actions     []ActionData
+	Position    float32
+}
+
+type ActionData struct {
+	ID         *string
+	Type       string
+	Attributes domain.ActionAttributes
+	Position   float32
 }
 
 type ElementTagMappingData struct {
@@ -29,15 +44,16 @@ type ElementTagMappingData struct {
 }
 
 type ElementData struct {
-	ID          *string
-	Key         string
-	Name        string
-	Description string
-	Type        string
-	Position    float32
-	Attributes  domain.ElementAttributes
-	Tags        []ElementTagMappingData
-	Rules       []RuleData
+	ID           *string
+	Key          string
+	Name         string
+	Description  string
+	Type         string
+	Position     float32
+	Attributes   domain.ElementAttributes
+	Tags         []ElementTagMappingData
+	Rules        []RuleData
+	Interactions []InteractionData
 }
 
 type SectionData struct {
