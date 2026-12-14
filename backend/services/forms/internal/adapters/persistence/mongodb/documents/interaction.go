@@ -7,7 +7,7 @@ type conditionDocument struct {
 }
 
 func toConditionDocument(c *domain.Condition) *conditionDocument {
-	if c == nil {
+	if c == nil || len(c.GetExpressions()) == 0 {
 		return nil
 	}
 
@@ -17,6 +17,21 @@ func toConditionDocument(c *domain.Condition) *conditionDocument {
 	}
 
 	return &conditionDocument{expressions}
+}
+
+func fromConditionDocument(d *conditionDocument) (*domain.Condition, error) {
+	if d == nil || len(d.Expressions) == 0 {
+		return nil, nil
+	}
+
+	c := &domain.Condition{}
+	expressions := documentsToRuleExpressions(d.Expressions)
+
+	if err := c.AddExpressions(expressions...); err != nil {
+		return nil, err
+	}
+
+	return c, nil
 }
 
 type interactionDocument struct {
@@ -56,4 +71,42 @@ func interactionsToDocuments(interactions []*domain.Interaction) ([]*interaction
 	}
 
 	return docs, nil
+}
+
+func fromInteractionDocument(d *interactionDocument) (*domain.Interaction, error) {
+	actions, err := documentsToActions(d.Actions)
+	if err != nil {
+		return nil, err
+	}
+
+	condition, err := fromConditionDocument(d.Condition)
+	if err != nil {
+		return nil, err
+	}
+
+	interaction := domain.HydrateInteraction(
+		domain.InteractionID(d.ID),
+		domain.InteractionTrigger(d.Trigger),
+		condition,
+		d.Position,
+	)
+
+	if err := interaction.AddActions(actions...); err != nil {
+		return nil, err
+	}
+
+	return interaction, nil
+}
+
+func documentsToInteractions(docs []*interactionDocument) ([]*domain.Interaction, error) {
+	interactions := make([]*domain.Interaction, 0, len(docs))
+	for _, d := range docs {
+		i, err := fromInteractionDocument(d)
+		if err != nil {
+			return nil, err
+		}
+		interactions = append(interactions, i)
+	}
+
+	return interactions, nil
 }

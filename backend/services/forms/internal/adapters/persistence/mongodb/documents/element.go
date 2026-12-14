@@ -76,6 +76,15 @@ func FromElementDocument(e *ElementDocument) (*domain.Element, error) {
 		return nil, err
 	}
 
+	interactions, err := documentsToInteractions(e.Interactions)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := element.AddInteractions(interactions...); err != nil {
+		return nil, err
+	}
+
 	return element, nil
 }
 

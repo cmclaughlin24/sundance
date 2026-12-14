@@ -53,11 +53,7 @@ func fromRuleDocument(doc *ruleDocument) (*domain.Rule, error) {
 		domain.RuleType(doc.Type),
 	)
 
-	expressions := make([]*domain.RuleExpression, 0, len(doc.Expressions))
-	for _, e := range doc.Expressions {
-		expressions = append(expressions, fromRuleExpressionDocument(e))
-	}
-
+	expressions := documentsToRuleExpressions(doc.Expressions)
 	if err := r.AddExpressions(expressions...); err != nil {
 		return nil, err
 	}
@@ -102,4 +98,12 @@ func fromRuleExpressionDocument(e *ruleExpressionDocument) *domain.RuleExpressio
 		(*domain.JoinOperator)(e.JoinWithPrevious),
 		e.Position,
 	)
+}
+
+func documentsToRuleExpressions(docs []*ruleExpressionDocument) []*domain.RuleExpression {
+	expressions := make([]*domain.RuleExpression, 0, len(docs))
+	for _, d := range docs {
+		expressions = append(expressions, fromRuleExpressionDocument(d))
+	}
+	return expressions
 }
