@@ -156,6 +156,22 @@ func (e *Element) ReplaceTags(mappings ...ElementTagMappingConfig) error {
 	return nil
 }
 
+func (e *Element) AddInteractions(interactions ...*Interaction) error {
+	if err := validateInteractionsTriggers(e.Type, interactions); err != nil {
+		return err
+	}
+
+	return e.withInteractions.AddInteractions(interactions...)
+}
+
+func (e *Element) ReplaceInteractions(interactions ...*Interaction) error {
+	if err := validateInteractionsTriggers(e.Type, interactions); err != nil {
+		return err
+	}
+
+	return e.withInteractions.ReplaceInteractions(interactions...)
+}
+
 func (e *Element) validate() error {
 	if !isValidPosition(e.position) {
 		return ErrInvalidPosition
@@ -169,13 +185,21 @@ func (e *Element) validate() error {
 		return ErrInvalidElementAttributes
 	}
 
-	for _, i := range e.interactions {
-		if !IsSupportedInteractionTrigger(e.Type, i.Trigger) {
-			return fmt.Errorf("element type %s does not support interaction trigger %s; %w", e.Type, i.Trigger, ErrInvalidInteractionTrigger)
-		}
+	if err := validateInteractionsTriggers(e.Type, e.interactions); err != nil {
+		return err
 	}
 
 	return validate.ValidateStruct(e)
+}
+
+func validateInteractionsTriggers(elementType ElementType, interactions []*Interaction) error {
+	for _, i := range interactions {
+		if !IsSupportedInteractionTrigger(elementType, i.Trigger) {
+			return fmt.Errorf("element type %s does not support interaction trigger %s; %w", elementType, i.Trigger, ErrInvalidInteractionTrigger)
+		}
+	}
+
+	return nil
 }
 
 var isValidElementType = validate.NewTypeValidator([]ElementType{

@@ -17,6 +17,11 @@ type ruleUpdater interface {
 	ReplaceRules(...*domain.Rule) error
 }
 
+type interactionUpdater interface {
+	GetInteraction(domain.InteractionID) *domain.Interaction
+	ReplaceInteractions(...*domain.Interaction) error
+}
+
 type formDefinitionMapper struct {
 	pageData       []commands.PageData
 	ruleData       []commands.RuleData
@@ -273,6 +278,15 @@ func (m *formDefinitionMapper) createElement(f commands.ElementData) (*domain.El
 		return nil, err
 	}
 
+	interactions, err := m.createInteractions(f.Interactions)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := element.AddInteractions(interactions...); err != nil {
+		return nil, err
+	}
+
 	m.trackFormKey(element.Key)
 	m.trackExpressionKeys(element.Attributes.GetReferencedKeys()...)
 	return element, nil
@@ -301,9 +315,158 @@ func (m *formDefinitionMapper) updateElement(f commands.ElementData, element *do
 		return err
 	}
 
+	if err := m.updateInteractions(f.Interactions, element); err != nil {
+		return err
+	}
+
 	m.trackFormKey(element.Key)
 	m.trackExpressionKeys(element.Attributes.GetReferencedKeys()...)
 	return nil
+}
+
+func (m *formDefinitionMapper) createInteractions(data []commands.InteractionData) ([]*domain.Interaction, error) {
+	interactions := make([]*domain.Interaction, 0, len(data))
+
+	for _, i := range data {
+		interaction, err := m.createInteraction(i)
+		if err != nil {
+			return nil, err
+		}
+
+		interactions = append(interactions, interaction)
+	}
+
+	return interactions, nil
+}
+
+func (m *formDefinitionMapper) updateInteractions(data []commands.InteractionData, updater interactionUpdater) error {
+	interactions := make([]*domain.Interaction, 0, len(data))
+
+	for _, i := range data {
+		if i.ID != nil {
+			interaction := updater.GetInteraction(domain.InteractionID(*i.ID))
+
+			if interaction == nil {
+				return fmt.Errorf("%w; interaction id=%s", common.ErrNotFound, *i.ID)
+			}
+
+			if err := m.updateInteraction(i, interaction); err != nil {
+				return err
+			}
+
+			interactions = append(interactions, interaction)
+		} else {
+			interaction, err := m.createInteraction(i)
+			if err != nil {
+				return err
+			}
+
+			interactions = append(interactions, interaction)
+		}
+	}
+
+	if err := updater.ReplaceInteractions(interactions...); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (m *formDefinitionMapper) createInteraction(i commands.InteractionData) (*domain.Interaction, error) {
+	condition, err := m.createCondition(i.Expressions)
+	if err != nil {
+		return nil, err
+	}
+
+	interaction, err := domain.NewInteraction(domain.InteractionTrigger(i.Trigger), condition, i.Position)
+	if err != nil {
+		return nil, err
+	}
+
+	actions, err := m.createActions(i.Actions)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := interaction.AddActions(actions...); err != nil {
+		return nil, err
+	}
+
+	return interaction, nil
+}
+
+func (m *formDefinitionMapper) updateInteraction(i commands.InteractionData, interaction *domain.Interaction) error {
+	condition, err := m.createCondition(i.Expressions)
+	if err != nil {
+		return err
+	}
+
+	if err := interaction.Update(domain.InteractionTrigger(i.Trigger), condition, i.Position); err != nil {
+		return err
+	}
+
+	actions := make([]*domain.Action, 0, len(i.Actions))
+	for _, a := range i.Actions {
+		if a.ID != nil {
+			action := interaction.GetAction(domain.ActionID(*a.ID))
+
+			if action == nil {
+				return fmt.Errorf("%w; action id=%s", common.ErrNotFound, *a.ID)
+			}
+
+			if err := action.Update(domain.ActionType(a.Type), a.Attributes, a.Position); err != nil {
+				return err
+			}
+
+			actions = append(actions, action)
+		} else {
+			action, err := domain.NewAction(domain.ActionType(a.Type), a.Attributes, a.Position)
+			if err != nil {
+				return err
+			}
+
+			actions = append(actions, action)
+		}
+	}
+
+	if err := interaction.ReplaceActions(actions...); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (m *formDefinitionMapper) createCondition(data []commands.RuleExpressionData) (*domain.Condition, error) {
+	expressions, err := m.createRuleExpressions(data)
+	if err != nil {
+		return nil, err
+	}
+
+	if len(expressions) == 0 {
+		return nil, nil
+	}
+
+	condition := &domain.Condition{}
+	if err := condition.AddExpressions(expressions...); err != nil {
+		return nil, err
+	}
+
+	return condition, nil
+}
+
+func (m *formDefinitionMapper) createActions(data []commands.ActionData) ([]*domain.Action, error) {
+	actions := make([]*domain.Action, 0, len(data))
+
+	for _, a := range data {
+		action, err := domain.NewAction(domain.ActionType(a.Type), a.Attributes, a.Position)
+		if err != nil {
+			return nil, err
+		}
+
+		actions = append(actions, action)
+	}
+
+	return actions, nil
 }
 
 func (m *formDefinitionMapper) createRules(ruleData []commands.RuleData) ([]*domain.Rule, error) {
@@ -346,31 +509,53 @@ func (m *formDefinitionMapper) createRule(r commands.RuleData) (*domain.Rule, er
 		return nil, err
 	}
 
-	for _, re := range r.Expressions {
-		expression, err := domain.NewRuleExpression(
-			domain.RuleExprSource{
-				Type: domain.RuleExprSourceType(re.Source.Type),
-				Key:  re.Source.Key,
-			},
-			domain.ExprOperator(re.Operator),
-			re.Value,
-			(*domain.JoinOperator)(re.JoinWithPrevious),
-			re.Position,
-		)
+	expressions, err := m.createRuleExpressions(r.Expressions)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := rule.AddExpressions(expressions...); err != nil {
+		return nil, err
+	}
+
+	return rule, nil
+}
+
+func (m *formDefinitionMapper) createRuleExpressions(data []commands.RuleExpressionData) ([]*domain.RuleExpression, error) {
+	expressions := make([]*domain.RuleExpression, 0, len(data))
+
+	for _, re := range data {
+		expression, err := m.createRuleExpression(re)
 		if err != nil {
 			return nil, err
 		}
 
-		if err := rule.AddExpressions(expression); err != nil {
-			return nil, err
-		}
-
-		if expression.Source.Type == domain.RuleExprSourceTypeField {
-			m.trackExpressionKeys(expression.Source.Key)
-		}
+		expressions = append(expressions, expression)
 	}
 
-	return rule, nil
+	return expressions, nil
+}
+
+func (m *formDefinitionMapper) createRuleExpression(re commands.RuleExpressionData) (*domain.RuleExpression, error) {
+	expression, err := domain.NewRuleExpression(
+		domain.RuleExprSource{
+			Type: domain.RuleExprSourceType(re.Source.Type),
+			Key:  re.Source.Key,
+		},
+		domain.ExprOperator(re.Operator),
+		re.Value,
+		(*domain.JoinOperator)(re.JoinWithPrevious),
+		re.Position,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	if expression.Source.Type == domain.RuleExprSourceTypeField {
+		m.trackExpressionKeys(expression.Source.Key)
+	}
+
+	return expression, nil
 }
 
 func (m *formDefinitionMapper) trackFormKey(key string) {

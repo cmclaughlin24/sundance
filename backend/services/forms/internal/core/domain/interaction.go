@@ -91,6 +91,15 @@ func (i *Interaction) GetActions() PositionElements[*Action] {
 	return i.actions
 }
 
+func (i *Interaction) GetAction(id ActionID) *Action {
+	for _, a := range i.actions {
+		if a.ID == id {
+			return a
+		}
+	}
+	return nil
+}
+
 func (i *Interaction) AddActions(actions ...*Action) error {
 	if i == nil {
 		return ErrInvalidInteraction
