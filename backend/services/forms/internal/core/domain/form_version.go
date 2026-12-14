@@ -139,17 +139,7 @@ func (v *FormVersion) AddPages(pages ...*Page) error {
 		return ErrInvalidVersion
 	}
 
-	cpy := slices.Clone(v.pages)
-	cpy = append(cpy, pages...)
-
-	if ok := hasUniqueElements(cpy); !ok {
-		return ErrDuplicatePosition
-	}
-
-	sortElements(cpy)
-	v.pages = cpy
-
-	return nil
+	return v.pages.add(pages...)
 }
 
 func (v *FormVersion) ReplacePages(pages ...*Page) error {
@@ -161,11 +151,7 @@ func (v *FormVersion) ReplacePages(pages ...*Page) error {
 		return ErrVersionLocked
 	}
 
-	old := v.pages
-	v.pages = make(PositionElements[*Page], 0)
-
-	if err := v.AddPages(pages...); err != nil {
-		v.pages = old
+	if err := v.pages.replace(pages...); err != nil {
 		return err
 	}
 

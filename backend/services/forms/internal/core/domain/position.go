@@ -30,7 +30,33 @@ type PositionGetter interface {
 	GetPosition() float32
 }
 
-type PositionElements[T PositionGetter] = []T
+type PositionElements[T PositionGetter] []T
+
+func (pe *PositionElements[T]) add(items ...T) error {
+	cpy := slices.Clone(*pe)
+	cpy = append(cpy, items...)
+
+	if !hasUniqueElements(cpy) {
+		return ErrDuplicatePosition
+	}
+
+	sortElements(cpy)
+	*pe = cpy
+
+	return nil
+}
+
+func (pe *PositionElements[T]) replace(items ...T) error {
+	old := *pe
+	*pe = make(PositionElements[T], 0)
+
+	if err := pe.add(items...); err != nil {
+		*pe = old
+		return err
+	}
+
+	return nil
+}
 
 func hasUniqueElements[T PositionGetter](elements PositionElements[T]) bool {
 	seen := make(map[float32]struct{}, len(elements))

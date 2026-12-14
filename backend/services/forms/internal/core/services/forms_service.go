@@ -171,9 +171,10 @@ func (s *formsService) FindElementTypes(ctx context.Context) ([]ports.ElementTyp
 	var descriptors []ports.ElementTypeDescriptor
 	for t, strategy := range s.elementDefinitionStrategies {
 		descriptors = append(descriptors, ports.ElementTypeDescriptor{
-			Type:        t,
-			Description: strategy.Description(),
-			Attributes:  strategy.Attributes(),
+			Type:              t,
+			Description:       strategy.Description(),
+			Attributes:        strategy.Attributes(),
+			SupportedTriggers: strategy.SupportedTriggers(),
 		})
 	}
 

@@ -27,6 +27,10 @@ func (s *NumberElementDefinitionStrategy) Attributes() []ports.AttributeDescript
 	return reflectAttributes[*domain.NumberElementAttributes]()
 }
 
+func (s *NumberElementDefinitionStrategy) SupportedTriggers() []domain.InteractionTrigger {
+	return domain.GetSupportedInteractionTriggers(domain.ElementTypeNumber)
+}
+
 func (s *NumberElementDefinitionStrategy) Validate(ctx context.Context, element domain.Element, sv domain.SubmissionValue) error {
 	attr, err := domain.GetElementAttributes[*domain.NumberElementAttributes](element.Attributes)
 	if err != nil {

@@ -26,6 +26,10 @@ func (s *DateElementDefinitionStrategy) Attributes() []ports.AttributeDescriptor
 	return reflectAttributes[*domain.DateElementAttributes]()
 }
 
+func (s *DateElementDefinitionStrategy) SupportedTriggers() []domain.InteractionTrigger {
+	return domain.GetSupportedInteractionTriggers(domain.ElementTypeDate)
+}
+
 func (s *DateElementDefinitionStrategy) Validate(ctx context.Context, element domain.Element, sv domain.SubmissionValue) error {
 	attr, err := domain.GetElementAttributes[*domain.DateElementAttributes](element.Attributes)
 	if err != nil {

@@ -26,6 +26,10 @@ func (s *CheckboxElementDefinitionStrategy) Attributes() []ports.AttributeDescri
 	return reflectAttributes[*domain.CheckboxElementAttributes]()
 }
 
+func (s *CheckboxElementDefinitionStrategy) SupportedTriggers() []domain.InteractionTrigger {
+	return domain.GetSupportedInteractionTriggers(domain.ElementTypeCheckbox)
+}
+
 func (s *CheckboxElementDefinitionStrategy) Validate(ctx context.Context, element domain.Element, sv domain.SubmissionValue) error {
 	_, err := domain.GetElementAttributes[*domain.CheckboxElementAttributes](element.Attributes)
 	if err != nil {

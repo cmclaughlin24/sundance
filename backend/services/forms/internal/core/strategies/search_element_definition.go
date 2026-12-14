@@ -25,6 +25,10 @@ func (s *SearchElementDefinitionStrategy) Attributes() []ports.AttributeDescript
 	return reflectAttributes[*domain.SearchElementAttributes]()
 }
 
+func (s *SearchElementDefinitionStrategy) SupportedTriggers() []domain.InteractionTrigger {
+	return domain.GetSupportedInteractionTriggers(domain.ElementTypeSearch)
+}
+
 func (s *SearchElementDefinitionStrategy) Validate(ctx context.Context, element domain.Element, sv domain.SubmissionValue) error {
 	return nil
 }

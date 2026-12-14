@@ -28,6 +28,10 @@ func (s *TextElementDefinitionStrategy) Attributes() []ports.AttributeDescriptor
 	return reflectAttributes[*domain.TextElementAttributes]()
 }
 
+func (s *TextElementDefinitionStrategy) SupportedTriggers() []domain.InteractionTrigger {
+	return domain.GetSupportedInteractionTriggers(domain.ElementTypeText)
+}
+
 func (s *TextElementDefinitionStrategy) Validate(ctx context.Context, element domain.Element, sv domain.SubmissionValue) error {
 	attr, err := domain.GetElementAttributes[*domain.TextElementAttributes](element.Attributes)
 	if err != nil {

@@ -81,6 +81,7 @@ type Strategies struct {
 type ElementDefinitionStrategy interface {
 	Description() string
 	Attributes() []AttributeDescriptor
+	SupportedTriggers() []domain.InteractionTrigger
 	Validate(context.Context, domain.Element, domain.SubmissionValue) error
 }
 

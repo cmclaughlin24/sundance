@@ -1,0 +1,156 @@
+package domain
+
+import (
+	"errors"
+	"fmt"
+	"sundance/backend/pkg/common/validate"
+)
+
+type InteractionID string
+
+type InteractionTrigger string
+
+const (
+	InteractionTriggerChange InteractionTrigger = "change"
+	InteractionTriggerSelect InteractionTrigger = "select"
+	InteractionTriggerClear  InteractionTrigger = "clear"
+)
+
+var (
+	ErrInvalidInteraction        = errors.New("invalid interaction")
+	ErrInvalidInteractionTrigger = errors.New("invalid interaction trigger")
+
+	isValidInteractionTrigger = validate.NewTypeValidator([]InteractionTrigger{
+		InteractionTriggerChange,
+		InteractionTriggerSelect,
+		InteractionTriggerClear,
+	})
+)
+
+type Interaction struct {
+	ID        InteractionID
+	Trigger   InteractionTrigger
+	Condition *Condition
+	actions   PositionElements[*Action]
+	withPosition
+}
+
+func NewInteraction(
+	trigger InteractionTrigger,
+	condition *Condition,
+	position float32,
+) (*Interaction, error) {
+	i := &Interaction{
+		ID:        InteractionID(NewID()),
+		Trigger:   trigger,
+		Condition: condition,
+		position:  position,
+	}
+
+	if err := i.validate(); err != nil {
+		return nil, err
+	}
+
+	return i, nil
+}
+
+func HydrateInteraction(
+	id InteractionID,
+	trigger InteractionTrigger,
+	condition *Condition,
+	position float32,
+) *Interaction {
+	return &Interaction{
+		ID:        id,
+		Trigger:   trigger,
+		Condition: condition,
+		position:  position,
+	}
+}
+
+func (i *Interaction) Update(trigger InteractionTrigger, condition *Condition, position float32) error {
+	if i == nil {
+		return ErrInvalidInteraction
+	}
+
+	cpy := *i
+	cpy.Trigger = trigger
+	cpy.Condition = condition
+	cpy.position = position
+
+	if err := cpy.validate(); err != nil {
+		return err
+	}
+
+	*i = cpy
+
+	return nil
+}
+
+func (i *Interaction) GetActions() PositionElements[*Action] {
+	return i.actions
+}
+
+func (i *Interaction) AddActions(actions ...*Action) error {
+	if i == nil {
+		return ErrInvalidInteraction
+	}
+
+	return i.actions.add(actions...)
+}
+
+func (i *Interaction) ReplaceActions(actions ...*Action) error {
+	if i == nil {
+		return ErrInvalidInteraction
+	}
+
+	return i.actions.replace(actions...)
+}
+
+func (i *Interaction) validate() error {
+	if ok := isValidInteractionTrigger(i.Trigger); !ok {
+		return fmt.Errorf("interaction trigger %s; %w", i.Trigger, ErrInvalidInteractionTrigger)
+	}
+
+	if !isValidPosition(i.position) {
+		return ErrInvalidPosition
+	}
+
+	return validate.ValidateStruct(i)
+}
+
+type withInteractions struct {
+	interactions PositionElements[*Interaction]
+}
+
+func (b *withInteractions) GetInteractions() PositionElements[*Interaction] {
+	return b.interactions
+}
+
+func (b *withInteractions) GetInteraction(id InteractionID) *Interaction {
+	for _, i := range b.interactions {
+		if i.ID == id {
+			return i
+		}
+	}
+	return nil
+}
+
+func (b *withInteractions) GetInteractionsByTrigger(trigger InteractionTrigger) PositionElements[*Interaction] {
+	var interactions PositionElements[*Interaction]
+	for _, i := range b.interactions {
+		if i.Trigger == trigger {
+			interactions = append(interactions, i)
+		}
+	}
+
+	return interactions
+}
+
+func (b *withInteractions) AddInteractions(interactions ...*Interaction) error {
+	return b.interactions.add(interactions...)
+}
+
+func (b *withInteractions) ReplaceInteractions(interactions ...*Interaction) error {
+	return b.interactions.replace(interactions...)
+}

@@ -2653,14 +2653,16 @@ const docTemplate = `{
                 "number",
                 "select",
                 "checkbox",
-                "date"
+                "date",
+                "search"
             ],
             "x-enum-varnames": [
                 "ElementTypeText",
                 "ElementTypeNumber",
                 "ElementTypeSelect",
                 "ElementTypeCheckbox",
-                "ElementTypeDate"
+                "ElementTypeDate",
+                "ElementTypeSearch"
             ]
         },
         "ElementTypeDescriptorResponse": {
@@ -2674,6 +2676,12 @@ const docTemplate = `{
                 },
                 "description": {
                     "type": "string"
+                },
+                "supportedTriggers": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/InteractionTrigger"
+                    }
                 },
                 "type": {
                     "$ref": "#/definitions/ElementType"
@@ -2743,6 +2751,12 @@ const docTemplate = `{
                 "retiredById": {
                     "type": "string"
                 },
+                "rules": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/RuleResponse"
+                    }
+                },
                 "status": {
                     "$ref": "#/definitions/FormVersionStatus"
                 },
@@ -2765,6 +2779,19 @@ const docTemplate = `{
                 "FormVersionStatusDraft",
                 "FormVersionStatusActive",
                 "FormVersionStatusRetired"
+            ]
+        },
+        "InteractionTrigger": {
+            "type": "string",
+            "enum": [
+                "change",
+                "select",
+                "clear"
+            ],
+            "x-enum-varnames": [
+                "InteractionTriggerChange",
+                "InteractionTriggerSelect",
+                "InteractionTriggerClear"
             ]
         },
         "PageRequest": {
@@ -3304,6 +3331,12 @@ const docTemplate = `{
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/PageRequest"
+                    }
+                },
+                "rules": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/RuleRequest"
                     }
                 }
             }

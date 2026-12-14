@@ -2,7 +2,6 @@ package domain
 
 import (
 	"errors"
-	"slices"
 
 	"sundance/backend/pkg/common/validate"
 )
@@ -24,9 +23,9 @@ var (
 )
 
 type Rule struct {
-	ID          RuleID
-	Type        RuleType
-	expressions PositionElements[*RuleExpression]
+	ID   RuleID
+	Type RuleType
+	Condition
 }
 
 func NewRule(ruleType RuleType) (*Rule, error) {
@@ -53,26 +52,12 @@ func HydrateRule(id RuleID, ruleType RuleType) *Rule {
 	}
 }
 
-func (r *Rule) GetExpressions() PositionElements[*RuleExpression] {
-	return r.expressions
-}
-
 func (r *Rule) AddExpressions(expressions ...*RuleExpression) error {
 	if r == nil {
 		return ErrInvalidRule
 	}
 
-	cpy := slices.Clone(r.expressions)
-	cpy = append(cpy, expressions...)
-
-	if ok := hasUniqueElements(cpy); !ok {
-		return ErrDuplicatePosition
-	}
-
-	sortElements(cpy)
-	r.expressions = cpy
-
-	return nil
+	return r.Condition.AddExpressions(expressions...)
 }
 
 var isValidRuleType = validate.NewTypeValidator([]RuleType{

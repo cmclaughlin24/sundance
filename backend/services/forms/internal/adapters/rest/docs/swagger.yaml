@@ -159,6 +159,7 @@ definitions:
     - select
     - checkbox
     - date
+    - search
     type: string
     x-enum-varnames:
     - ElementTypeText
@@ -166,6 +167,7 @@ definitions:
     - ElementTypeSelect
     - ElementTypeCheckbox
     - ElementTypeDate
+    - ElementTypeSearch
   ElementTypeDescriptorResponse:
     properties:
       attributes:
@@ -174,6 +176,10 @@ definitions:
         type: array
       description:
         type: string
+      supportedTriggers:
+        items:
+          $ref: '#/definitions/InteractionTrigger'
+        type: array
       type:
         $ref: '#/definitions/ElementType'
     type: object
@@ -219,6 +225,10 @@ definitions:
         type: string
       retiredById:
         type: string
+      rules:
+        items:
+          $ref: '#/definitions/RuleResponse'
+        type: array
       status:
         $ref: '#/definitions/FormVersionStatus'
       updatedAt:
@@ -236,6 +246,16 @@ definitions:
     - FormVersionStatusDraft
     - FormVersionStatusActive
     - FormVersionStatusRetired
+  InteractionTrigger:
+    enum:
+    - change
+    - select
+    - clear
+    type: string
+    x-enum-varnames:
+    - InteractionTriggerChange
+    - InteractionTriggerSelect
+    - InteractionTriggerClear
   PageRequest:
     properties:
       id:
@@ -602,6 +622,10 @@ definitions:
       pages:
         items:
           $ref: '#/definitions/PageRequest'
+        type: array
+      rules:
+        items:
+          $ref: '#/definitions/RuleRequest'
         type: array
     type: object
   UpsertTagVersionRequest:

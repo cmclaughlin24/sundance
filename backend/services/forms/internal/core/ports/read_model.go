@@ -10,7 +10,8 @@ type AttributeDescriptor struct {
 }
 
 type ElementTypeDescriptor struct {
-	Type        domain.ElementType
-	Description string
-	Attributes  []AttributeDescriptor
+	Type              domain.ElementType
+	Description       string
+	Attributes        []AttributeDescriptor
+	SupportedTriggers []domain.InteractionTrigger
 }

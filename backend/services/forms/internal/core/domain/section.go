@@ -119,17 +119,7 @@ func (s *Section) AddElements(elements ...*Element) error {
 		return ErrInvalidSection
 	}
 
-	cpy := slices.Clone(s.elements)
-	cpy = append(cpy, elements...)
-
-	if ok := hasUniqueElements(cpy); !ok {
-		return ErrDuplicatePosition
-	}
-
-	sortElements(cpy)
-	s.elements = cpy
-
-	return nil
+	return s.elements.add(elements...)
 }
 
 func (s *Section) ReplaceElements(elements ...*Element) error {
@@ -137,15 +127,7 @@ func (s *Section) ReplaceElements(elements ...*Element) error {
 		return ErrInvalidSection
 	}
 
-	old := s.elements
-	s.elements = make(PositionElements[*Element], 0)
-
-	if err := s.AddElements(elements...); err != nil {
-		s.elements = old
-		return err
-	}
-
-	return nil
+	return s.elements.replace(elements...)
 }
 
 func (s *Section) SetRules(rules ...*Rule) error {

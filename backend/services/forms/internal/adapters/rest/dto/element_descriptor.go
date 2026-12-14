@@ -13,9 +13,10 @@ type AttributeDescriptorResponse struct {
 }
 
 type ElementTypeDescriptorResponse struct {
-	Type        domain.ElementType            `json:"type"`
-	Description string                        `json:"description"`
-	Attributes  []AttributeDescriptorResponse `json:"attributes"`
+	Type              domain.ElementType            `json:"type"`
+	Description       string                        `json:"description"`
+	Attributes        []AttributeDescriptorResponse `json:"attributes"`
+	SupportedTriggers []domain.InteractionTrigger   `json:"supportedTriggers"`
 }
 
 func ElementTypeDescriptorToResponse(d ports.ElementTypeDescriptor) ElementTypeDescriptorResponse {
@@ -30,9 +31,10 @@ func ElementTypeDescriptorToResponse(d ports.ElementTypeDescriptor) ElementTypeD
 	}
 
 	return ElementTypeDescriptorResponse{
-		Type:        d.Type,
-		Description: d.Description,
-		Attributes:  attrs,
+		Type:              d.Type,
+		Description:       d.Description,
+		Attributes:        attrs,
+		SupportedTriggers: d.SupportedTriggers,
 	}
 }
 
@@ -44,4 +46,3 @@ func ElementTypeDescriptorsToResponse(descriptors []ports.ElementTypeDescriptor)
 
 	return dtos
 }
-

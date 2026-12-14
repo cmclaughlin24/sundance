@@ -8,20 +8,25 @@ import (
 )
 
 type ElementDocument struct {
-	ID          string                       `bson:"_id"`
-	Key         string                       `bson:"key"`
-	Name        string                       `bson:"name"`
-	Description string                       `bson:"description"`
-	Type        string                       `bson:"type"`
-	Attributes  bson.Raw                     `bson:"attributes"`
-	Position    float32                      `bson:"position"`
-	Tags        []*elementTagMappingDocument `bson:"tags"`
-	Rules       []*ruleDocument              `bson:"rules"`
+	ID           string                       `bson:"_id"`
+	Key          string                       `bson:"key"`
+	Name         string                       `bson:"name"`
+	Description  string                       `bson:"description"`
+	Type         string                       `bson:"type"`
+	Attributes   bson.Raw                     `bson:"attributes"`
+	Position     float32                      `bson:"position"`
+	Tags         []*elementTagMappingDocument `bson:"tags"`
+	Rules        []*ruleDocument              `bson:"rules"`
+	Interactions []*interactionDocument       `bson:"interactions"`
 }
 
 func ToElementDocument(e *domain.Element) (*ElementDocument, error) {
 	attr, err := bson.Marshal(e.Attributes)
+	if err != nil {
+		return nil, err
+	}
 
+	interactions, err := interactionsToDocuments(e.GetInteractions())
 	if err != nil {
 		return nil, err
 	}
@@ -30,15 +35,16 @@ func ToElementDocument(e *domain.Element) (*ElementDocument, error) {
 	tags := toElementTagMappingDocuments(e.GetTags())
 
 	return &ElementDocument{
-		ID:          string(e.ID),
-		Key:         e.Key,
-		Name:        e.Name,
-		Description: e.Description,
-		Type:       string(e.Type),
-		Attributes: attr,
-		Position:   e.GetPosition(),
-		Tags:       tags,
-		Rules:      rules,
+		ID:           string(e.ID),
+		Key:          e.Key,
+		Name:         e.Name,
+		Description:  e.Description,
+		Type:         string(e.Type),
+		Attributes:   attr,
+		Position:     e.GetPosition(),
+		Tags:         tags,
+		Rules:        rules,
+		Interactions: interactions,
 	}, nil
 }
 

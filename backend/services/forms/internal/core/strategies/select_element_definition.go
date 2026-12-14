@@ -26,6 +26,10 @@ func (s *SelectElementDefinitionStrategy) Attributes() []ports.AttributeDescript
 	return reflectAttributes[*domain.SelectElementAttributes]()
 }
 
+func (s *SelectElementDefinitionStrategy) SupportedTriggers() []domain.InteractionTrigger {
+	return domain.GetSupportedInteractionTriggers(domain.ElementTypeSelect)
+}
+
 func (s *SelectElementDefinitionStrategy) Validate(ctx context.Context, element domain.Element, sv domain.SubmissionValue) error {
 	_, err := domain.GetElementAttributes[*domain.SelectElementAttributes](element.Attributes)
 	if err != nil {

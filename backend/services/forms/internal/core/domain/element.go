@@ -38,6 +38,7 @@ type Element struct {
 	tags        []*ElementTagMapping
 	withPosition
 	withRules
+	withInteractions
 }
 
 func NewElement(key, name, description string, elementType ElementType, attr ElementAttributes, position float32) (*Element, error) {
@@ -168,11 +169,13 @@ func (e *Element) validate() error {
 		return ErrInvalidElementAttributes
 	}
 
-	if err := validate.ValidateStruct(e); err != nil {
-		return err
+	for _, i := range e.interactions {
+		if !IsSupportedInteractionTrigger(e.Type, i.Trigger) {
+			return fmt.Errorf("element type %s does not support interaction trigger %s; %w", e.Type, i.Trigger, ErrInvalidInteractionTrigger)
+		}
 	}
 
-	return nil
+	return validate.ValidateStruct(e)
 }
 
 var isValidElementType = validate.NewTypeValidator([]ElementType{
@@ -201,4 +204,41 @@ func isValidElementAttributes(elementType ElementType, attr ElementAttributes) b
 	default:
 		return false
 	}
+}
+
+var supportedInteractionTriggers = map[ElementType][]InteractionTrigger{
+	ElementTypeText: {
+		InteractionTriggerChange,
+		InteractionTriggerClear,
+	},
+	ElementTypeNumber: {
+		InteractionTriggerChange,
+		InteractionTriggerClear,
+	},
+	ElementTypeSelect: {
+		InteractionTriggerChange,
+		InteractionTriggerSelect,
+		InteractionTriggerClear,
+	},
+	ElementTypeCheckbox: {
+		InteractionTriggerChange,
+	},
+	ElementTypeDate: {
+		InteractionTriggerChange,
+		InteractionTriggerClear,
+	},
+	ElementTypeSearch: {
+		InteractionTriggerChange,
+		InteractionTriggerSelect,
+		InteractionTriggerClear,
+	},
+}
+
+func GetSupportedInteractionTriggers(elementType ElementType) []InteractionTrigger {
+	return slices.Clone(supportedInteractionTriggers[elementType])
+}
+
+func IsSupportedInteractionTrigger(elementType ElementType, trigger InteractionTrigger) bool {
+	supported := GetSupportedInteractionTriggers(elementType)
+	return slices.Contains(supported, trigger)
 }

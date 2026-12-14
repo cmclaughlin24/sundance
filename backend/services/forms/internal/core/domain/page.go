@@ -106,17 +106,7 @@ func (p *Page) AddSections(sections ...*Section) error {
 		return ErrInvalidPage
 	}
 
-	cpy := slices.Clone(p.sections)
-	cpy = append(cpy, sections...)
-
-	if ok := hasUniqueElements(cpy); !ok {
-		return ErrDuplicatePosition
-	}
-
-	sortElements(cpy)
-	p.sections = cpy
-
-	return nil
+	return p.sections.add(sections...)
 }
 
 func (p *Page) ReplaceSections(section ...*Section) error {
@@ -124,15 +114,7 @@ func (p *Page) ReplaceSections(section ...*Section) error {
 		return ErrInvalidPage
 	}
 
-	old := p.sections
-	p.sections = make(PositionElements[*Section], 0)
-
-	if err := p.AddSections(section...); err != nil {
-		p.sections = old
-		return err
-	}
-
-	return nil
+	return p.sections.replace(section...)
 }
 
 func (p *Page) SetRules(rules ...*Rule) error {
