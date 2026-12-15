@@ -401,10 +401,6 @@ func (m *formDefinitionMapper) updateInteraction(i commands.InteractionData, int
 		return err
 	}
 
-	if err := interaction.Update(domain.InteractionTrigger(i.Trigger), condition, i.Position); err != nil {
-		return err
-	}
-
 	actions := make([]*domain.Action, 0, len(i.Actions))
 	for _, a := range i.Actions {
 		if a.ID != nil {
@@ -429,7 +425,7 @@ func (m *formDefinitionMapper) updateInteraction(i commands.InteractionData, int
 		}
 	}
 
-	if err := interaction.ReplaceActions(actions...); err != nil {
+	if err := interaction.Update(domain.InteractionTrigger(i.Trigger), condition, i.Position, actions); err != nil {
 		return err
 	}
 

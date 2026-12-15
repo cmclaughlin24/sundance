@@ -68,7 +68,7 @@ func HydrateInteraction(
 	}
 }
 
-func (i *Interaction) Update(trigger InteractionTrigger, condition *Condition, position float32) error {
+func (i *Interaction) Update(trigger InteractionTrigger, condition *Condition, position float32, actions []*Action) error {
 	if i == nil {
 		return ErrInvalidInteraction
 	}
@@ -77,6 +77,12 @@ func (i *Interaction) Update(trigger InteractionTrigger, condition *Condition, p
 	cpy.Trigger = trigger
 	cpy.Condition = condition
 	cpy.position = position
+
+	if actions != nil {
+		if err := cpy.actions.replace(actions...); err != nil {
+			return err
+		}
+	}
 
 	if err := cpy.validate(); err != nil {
 		return err
@@ -106,14 +112,6 @@ func (i *Interaction) AddActions(actions ...*Action) error {
 	}
 
 	return i.actions.add(actions...)
-}
-
-func (i *Interaction) ReplaceActions(actions ...*Action) error {
-	if i == nil {
-		return ErrInvalidInteraction
-	}
-
-	return i.actions.replace(actions...)
 }
 
 func (i *Interaction) validate() error {
