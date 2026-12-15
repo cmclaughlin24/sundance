@@ -8,9 +8,17 @@ import (
 	"sundance/backend/services/forms/internal/core/ports/commands"
 )
 
+type referenceKeyType string
+
+const (
+	referenceKeyTypePage    referenceKeyType = "page"
+	referenceKeyTypeSection referenceKeyType = "section"
+	referenceKeyTypeElement referenceKeyType = "element"
+)
+
 var (
-	ErrDuplicateFormKey     = errors.New("duplicate form key")
-	ErrInvalidExpressionKey = errors.New("invalid expression key")
+	ErrDuplicateFormKey    = errors.New("duplicate form key")
+	ErrInvalidReferenceKey = errors.New("invalid reference key")
 )
 
 type ruleUpdater interface {
@@ -25,7 +33,8 @@ type interactionUpdater interface {
 type formDefinitionMapper struct {
 	pageData       []commands.PageData
 	ruleData       []commands.RuleData
-	formKeys       map[string]int
+	formKeys       map[string]map[referenceKeyType]int
+	actionKeys     map[string]bool
 	expressionKeys map[string]bool
 }
 
@@ -33,7 +42,8 @@ func newFormDefinitionMapper(pageData []commands.PageData, ruleData []commands.R
 	return &formDefinitionMapper{
 		pageData:       pageData,
 		ruleData:       ruleData,
-		formKeys:       make(map[string]int),
+		formKeys:       make(map[string]map[referenceKeyType]int),
+		actionKeys:     make(map[string]bool),
 		expressionKeys: make(map[string]bool),
 	}
 }
@@ -127,7 +137,7 @@ func (m *formDefinitionMapper) createPage(p commands.PageData) (*domain.Page, er
 		return nil, err
 	}
 
-	m.trackFormKey(page.Key)
+	m.trackFormKey(referenceKeyTypePage, page.Key)
 	return page, nil
 }
 
@@ -168,7 +178,7 @@ func (m *formDefinitionMapper) updatePage(p commands.PageData, page *domain.Page
 		return err
 	}
 
-	m.trackFormKey(page.Key)
+	m.trackFormKey(referenceKeyTypePage, page.Key)
 	return nil
 }
 
@@ -203,7 +213,7 @@ func (m *formDefinitionMapper) createSection(s commands.SectionData) (*domain.Se
 		return nil, err
 	}
 
-	m.trackFormKey(section.Key)
+	m.trackFormKey(referenceKeyTypeSection, section.Key)
 	return section, nil
 }
 
@@ -246,7 +256,7 @@ func (m *formDefinitionMapper) updateSection(s commands.SectionData, section *do
 		return err
 	}
 
-	m.trackFormKey(section.Key)
+	m.trackFormKey(referenceKeyTypeSection, section.Key)
 	return nil
 }
 
@@ -287,7 +297,7 @@ func (m *formDefinitionMapper) createElement(f commands.ElementData) (*domain.El
 		return nil, err
 	}
 
-	m.trackFormKey(element.Key)
+	m.trackFormKey(referenceKeyTypeElement, element.Key)
 	m.trackExpressionKeys(element.Attributes.GetReferencedKeys()...)
 	return element, nil
 }
@@ -319,7 +329,7 @@ func (m *formDefinitionMapper) updateElement(f commands.ElementData, element *do
 		return err
 	}
 
-	m.trackFormKey(element.Key)
+	m.trackFormKey(referenceKeyTypeElement, element.Key)
 	m.trackExpressionKeys(element.Attributes.GetReferencedKeys()...)
 	return nil
 }
@@ -414,6 +424,7 @@ func (m *formDefinitionMapper) updateInteraction(i commands.InteractionData, int
 				return err
 			}
 
+			m.trackActionKeys(action.Attributes.GetReferencedKeys()...)
 			actions = append(actions, action)
 		} else {
 			action, err := domain.NewAction(domain.ActionType(a.Type), a.Attributes, a.Position)
@@ -421,6 +432,7 @@ func (m *formDefinitionMapper) updateInteraction(i commands.InteractionData, int
 				return err
 			}
 
+			m.trackActionKeys(action.Attributes.GetReferencedKeys()...)
 			actions = append(actions, action)
 		}
 	}
@@ -459,6 +471,7 @@ func (m *formDefinitionMapper) createActions(data []commands.ActionData) ([]*dom
 			return nil, err
 		}
 
+		m.trackActionKeys(action.Attributes.GetReferencedKeys()...)
 		actions = append(actions, action)
 	}
 
@@ -554,14 +567,12 @@ func (m *formDefinitionMapper) createRuleExpression(re commands.RuleExpressionDa
 	return expression, nil
 }
 
-func (m *formDefinitionMapper) trackFormKey(key string) {
-	count, ok := m.formKeys[key]
-
-	if !ok {
-		m.formKeys[key] = 1
-	} else {
-		m.formKeys[key] = count + 1
+func (m *formDefinitionMapper) trackFormKey(keyType referenceKeyType, key string) {
+	if _, ok := m.formKeys[key]; !ok {
+		m.formKeys[key] = make(map[referenceKeyType]int)
 	}
+
+	m.formKeys[key][keyType]++
 }
 
 func (m *formDefinitionMapper) trackExpressionKeys(keys ...string) {
@@ -570,16 +581,44 @@ func (m *formDefinitionMapper) trackExpressionKeys(keys ...string) {
 	}
 }
 
+func (m *formDefinitionMapper) trackActionKeys(keys ...string) {
+	for _, key := range keys {
+		m.actionKeys[key] = true
+	}
+}
+
 func (m *formDefinitionMapper) validate() error {
-	for key, value := range m.formKeys {
-		if value > 1 {
-			return fmt.Errorf("%w; key=%s", ErrDuplicateFormKey, key)
+	if err := validateFormKeys(m.formKeys); err != nil {
+		return err
+	}
+
+	for key := range m.actionKeys {
+		if !m.hasFormKey(referenceKeyTypeElement, key) {
+			return fmt.Errorf("%w; key=%s used in action but no element with such key exists", ErrInvalidReferenceKey, key)
 		}
 	}
 
 	for key := range m.expressionKeys {
-		if _, ok := m.formKeys[key]; !ok {
-			return fmt.Errorf("%w; key=%s used in expression but no element with such key exists", ErrInvalidExpressionKey, key)
+		if !m.hasFormKey(referenceKeyTypeElement, key) {
+			return fmt.Errorf("%w; key=%s used in expression but no element with such key exists", ErrInvalidReferenceKey, key)
+		}
+	}
+	return nil
+}
+
+func (m *formDefinitionMapper) hasFormKey(keyType referenceKeyType, key string) bool {
+	return m.formKeys[key][keyType] > 0
+}
+
+func validateFormKeys(keys map[string]map[referenceKeyType]int) error {
+	for key, countByType := range keys {
+		total := 0
+		for _, count := range countByType {
+			total += count
+		}
+
+		if total > 1 {
+			return fmt.Errorf("%w; key=%s", ErrDuplicateFormKey, key)
 		}
 	}
 

@@ -12,6 +12,7 @@ var (
 )
 
 type ActionAttributes interface {
+	GetReferencedKeys() []string
 	isActionAttributes() bool
 	validate() error
 }
@@ -32,8 +33,12 @@ func (a *baseActionAttributes) isActionAttributes() bool {
 
 type SetValueActionAttributes struct {
 	baseActionAttributes
-	TargetElementID ElementID `validate:"required"`
-	Source          ValueSource
+	TargetElementKey string `validate:"required"`
+	Source           ValueSource
+}
+
+func (a *SetValueActionAttributes) GetReferencedKeys() []string {
+	return []string{a.TargetElementKey}
 }
 
 func (a *SetValueActionAttributes) validate() error {
@@ -46,7 +51,11 @@ func (a *SetValueActionAttributes) validate() error {
 
 type ClearValueActionAttributes struct {
 	baseActionAttributes
-	TargetElementID ElementID `validate:"required"`
+	TargetElementKey string `validate:"required"`
+}
+
+func (a *ClearValueActionAttributes) GetReferencedKeys() []string {
+	return []string{a.TargetElementKey}
 }
 
 func (a *ClearValueActionAttributes) validate() error {

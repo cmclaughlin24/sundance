@@ -51,24 +51,24 @@ func parseActionAttributes[T domain.ActionAttributes](data []byte) (domain.Actio
 }
 
 type setValueActionAttributesResponse struct {
-	TargetElementID domain.ElementID    `json:"targetElementId"`
-	Source          ValueSourceResponse `json:"source"`
+	TargetElementKey string              `json:"targetElementKey"`
+	Source           ValueSourceResponse `json:"source"`
 }
 
 type clearValueActionAttributesResponse struct {
-	TargetElementID domain.ElementID `json:"targetElementId"`
+	TargetElementKey string `json:"targetElementKey"`
 }
 
 func toActionAttributesResponse(attr domain.ActionAttributes) any {
 	switch t := attr.(type) {
 	case *domain.SetValueActionAttributes:
 		return setValueActionAttributesResponse{
-			TargetElementID: t.TargetElementID,
-			Source:          toValueSourceResponse(t.Source),
+			TargetElementKey: t.TargetElementKey,
+			Source:           toValueSourceResponse(t.Source),
 		}
 	case *domain.ClearValueActionAttributes:
 		return clearValueActionAttributesResponse{
-			TargetElementID: t.TargetElementID,
+			TargetElementKey: t.TargetElementKey,
 		}
 	default:
 		return nil

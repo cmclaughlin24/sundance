@@ -78,7 +78,7 @@ func isBadRequest(err error) bool {
 		errors.Is(err, processors.ErrUnknownSection) ||
 		errors.Is(err, processors.ErrUnknownElement) ||
 		errors.Is(err, services.ErrDuplicateFormKey) ||
-		errors.Is(err, services.ErrInvalidExpressionKey) ||
+		errors.Is(err, services.ErrInvalidReferenceKey) ||
 		errors.Is(err, processors.ErrMissingCollectionIndex) ||
 		errors.Is(err, processors.ErrCollectionDepthMismatch) ||
 		errors.Is(err, processors.ErrUnsupportedCollectionDepth) ||

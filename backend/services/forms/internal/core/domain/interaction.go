@@ -59,12 +59,14 @@ func HydrateInteraction(
 	trigger InteractionTrigger,
 	condition *Condition,
 	position float32,
+	actions []*Action,
 ) *Interaction {
 	return &Interaction{
 		ID:        id,
 		Trigger:   trigger,
 		Condition: condition,
 		position:  position,
+		actions:   actions,
 	}
 }
 

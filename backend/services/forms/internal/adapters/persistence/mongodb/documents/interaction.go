@@ -84,18 +84,13 @@ func fromInteractionDocument(d *interactionDocument) (*domain.Interaction, error
 		return nil, err
 	}
 
-	interaction := domain.HydrateInteraction(
+	return domain.HydrateInteraction(
 		domain.InteractionID(d.ID),
 		domain.InteractionTrigger(d.Trigger),
 		condition,
 		d.Position,
-	)
-
-	if err := interaction.AddActions(actions...); err != nil {
-		return nil, err
-	}
-
-	return interaction, nil
+		actions,
+	), nil
 }
 
 func documentsToInteractions(docs []*interactionDocument) ([]*domain.Interaction, error) {
