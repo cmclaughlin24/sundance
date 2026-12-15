@@ -3,6 +3,7 @@ package domain
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"sundance/backend/pkg/common/validate"
 )
 
@@ -17,8 +18,9 @@ const (
 )
 
 var (
-	ErrInvalidInteraction        = errors.New("invalid interaction")
-	ErrInvalidInteractionTrigger = errors.New("invalid interaction trigger")
+	ErrInvalidInteraction         = errors.New("invalid interaction")
+	ErrInvalidInteractionTrigger  = errors.New("invalid interaction trigger")
+	ErrUnsupportedValueSourceType = errors.New("unsupported value source type for interaction trigger")
 
 	isValidInteractionTrigger = validate.NewTypeValidator([]InteractionTrigger{
 		InteractionTriggerChange,
@@ -113,6 +115,10 @@ func (i *Interaction) AddActions(actions ...*Action) error {
 		return ErrInvalidInteraction
 	}
 
+	if err := validateActionValueSources(i.Trigger, actions); err != nil {
+		return err
+	}
+
 	return i.actions.add(actions...)
 }
 
@@ -125,7 +131,37 @@ func (i *Interaction) validate() error {
 		return ErrInvalidPosition
 	}
 
+	if err := validateActionValueSources(i.Trigger, i.actions); err != nil {
+		return err
+	}
+
 	return validate.ValidateStruct(i)
+}
+
+func validateActionValueSources(trigger InteractionTrigger, actions []*Action) error {
+	for _, action := range actions {
+		if action == nil {
+			return ErrInvalidAction
+		}
+
+		switch attr := action.Attributes.(type) {
+		case *SetValueActionAttributes:
+			if attr == nil {
+				return ErrInvalidActionAttributes
+			}
+
+			if !IsSupportedValueSourceType(trigger, attr.Source.Type) {
+				return fmt.Errorf(
+					"interaction trigger %s does not support value source type %s; %w",
+					trigger,
+					attr.Source.Type,
+					ErrUnsupportedValueSourceType,
+				)
+			}
+		}
+	}
+
+	return nil
 }
 
 type withInteractions struct {
@@ -162,4 +198,27 @@ func (b *withInteractions) AddInteractions(interactions ...*Interaction) error {
 
 func (b *withInteractions) ReplaceInteractions(interactions ...*Interaction) error {
 	return b.interactions.replace(interactions...)
+}
+
+var supportedValueSourceTypes = map[InteractionTrigger][]ValueSourceType{
+	InteractionTriggerChange: {
+		ValueSourceTypeStatic,
+		ValueSourceTypeElement,
+	},
+	InteractionTriggerSelect: {
+		ValueSourceTypeStatic,
+		ValueSourceTypeElement,
+		ValueSourceTypeProperty,
+	},
+	InteractionTriggerClear: {
+		ValueSourceTypeStatic,
+	},
+}
+
+func GetSupportedValueSourceTypes(trigger InteractionTrigger) []ValueSourceType {
+	return slices.Clone(supportedValueSourceTypes[trigger])
+}
+
+func IsSupportedValueSourceType(trigger InteractionTrigger, sourceType ValueSourceType) bool {
+	return slices.Contains(supportedValueSourceTypes[trigger], sourceType)
 }

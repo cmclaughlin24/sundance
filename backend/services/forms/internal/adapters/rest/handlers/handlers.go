@@ -74,6 +74,12 @@ func isBadRequest(err error) bool {
 		errors.Is(err, domain.ErrDuplicateSection) ||
 		errors.Is(err, domain.ErrMixedItemIndex) ||
 		errors.Is(err, domain.ErrSectionInstanceCount) ||
+		errors.Is(err, domain.ErrInvalidInteractionTrigger) ||
+		errors.Is(err, domain.ErrInvalidActionType) ||
+		errors.Is(err, domain.ErrInvalidActionAttributes) ||
+		errors.Is(err, domain.ErrInvalidValueSource) ||
+		errors.Is(err, domain.ErrInvalidValueSourceType) ||
+		errors.Is(err, domain.ErrUnsupportedValueSourceType) ||
 		errors.Is(err, processors.ErrSubmissionFormMismatch) ||
 		errors.Is(err, processors.ErrUnknownSection) ||
 		errors.Is(err, processors.ErrUnknownElement) ||

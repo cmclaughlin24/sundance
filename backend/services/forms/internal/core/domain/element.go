@@ -85,7 +85,15 @@ func HydrateElement(
 	}
 }
 
-func (e *Element) Update(key, name, description string, elementType ElementType, attr ElementAttributes, position float32) error {
+func (e *Element) Update(
+	key,
+	name,
+	description string,
+	elementType ElementType,
+	attr ElementAttributes,
+	position float32,
+	interactions []*Interaction,
+) error {
 	if e == nil {
 		return ErrInvalidElement
 	}
@@ -97,6 +105,12 @@ func (e *Element) Update(key, name, description string, elementType ElementType,
 	cpy.Type = elementType
 	cpy.Attributes = attr
 	cpy.position = position
+
+	if interactions != nil {
+		if err := cpy.withInteractions.ReplaceInteractions(interactions...); err != nil {
+			return err
+		}
+	}
 
 	if err := cpy.validate(); err != nil {
 		return err
@@ -157,7 +171,7 @@ func (e *Element) ReplaceTags(mappings ...ElementTagMappingConfig) error {
 }
 
 func (e *Element) AddInteractions(interactions ...*Interaction) error {
-	if err := validateInteractionsTriggers(e.Type, interactions); err != nil {
+	if err := e.validateInteractions(interactions); err != nil {
 		return err
 	}
 
@@ -165,7 +179,7 @@ func (e *Element) AddInteractions(interactions ...*Interaction) error {
 }
 
 func (e *Element) ReplaceInteractions(interactions ...*Interaction) error {
-	if err := validateInteractionsTriggers(e.Type, interactions); err != nil {
+	if err := e.validateInteractions(interactions); err != nil {
 		return err
 	}
 
@@ -185,17 +199,31 @@ func (e *Element) validate() error {
 		return ErrInvalidElementAttributes
 	}
 
-	if err := validateInteractionsTriggers(e.Type, e.interactions); err != nil {
+	if err := e.validateInteractions(e.interactions); err != nil {
 		return err
 	}
 
 	return validate.ValidateStruct(e)
 }
 
-func validateInteractionsTriggers(elementType ElementType, interactions []*Interaction) error {
+func (e *Element) validateInteractions(interactions []*Interaction) error {
 	for _, i := range interactions {
-		if !IsSupportedInteractionTrigger(elementType, i.Trigger) {
-			return fmt.Errorf("element type %s does not support interaction trigger %s; %w", elementType, i.Trigger, ErrInvalidInteractionTrigger)
+		if !IsSupportedInteractionTrigger(e.Type, i.Trigger) {
+			return fmt.Errorf("element type %s does not support interaction trigger %s; %w", e.Type, i.Trigger, ErrInvalidInteractionTrigger)
+		}
+
+		if err := e.validateActionReferenceKeys(i.GetActions()); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+func (e *Element) validateActionReferenceKeys(actions []*Action) error {
+	for _, a := range actions {
+		if slices.Contains(a.Attributes.GetReferencedKeys(), e.Key) {
+			return fmt.Errorf("element %s cannot have a self referencing action key; %w", e.Key, ErrInvalidInteraction)
 		}
 	}
 

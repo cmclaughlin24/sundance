@@ -27,7 +27,6 @@ type ruleUpdater interface {
 
 type interactionUpdater interface {
 	GetInteraction(domain.InteractionID) *domain.Interaction
-	ReplaceInteractions(...*domain.Interaction) error
 }
 
 type formDefinitionMapper struct {
@@ -303,7 +302,12 @@ func (m *formDefinitionMapper) createElement(f commands.ElementData) (*domain.El
 }
 
 func (m *formDefinitionMapper) updateElement(f commands.ElementData, element *domain.Element) error {
-	if err := element.Update(f.Key, f.Name, f.Description, domain.ElementType(f.Type), f.Attributes, f.Position); err != nil {
+	interactions, err := m.updateInteractions(f.Interactions, element)
+	if err != nil {
+		return err
+	}
+
+	if err := element.Update(f.Key, f.Name, f.Description, domain.ElementType(f.Type), f.Attributes, f.Position, interactions); err != nil {
 		return err
 	}
 
@@ -322,10 +326,6 @@ func (m *formDefinitionMapper) updateElement(f commands.ElementData, element *do
 	}
 
 	if err := m.updateRules(f.Rules, element); err != nil {
-		return err
-	}
-
-	if err := m.updateInteractions(f.Interactions, element); err != nil {
 		return err
 	}
 
@@ -349,7 +349,7 @@ func (m *formDefinitionMapper) createInteractions(data []commands.InteractionDat
 	return interactions, nil
 }
 
-func (m *formDefinitionMapper) updateInteractions(data []commands.InteractionData, updater interactionUpdater) error {
+func (m *formDefinitionMapper) updateInteractions(data []commands.InteractionData, updater interactionUpdater) ([]*domain.Interaction, error) {
 	interactions := make([]*domain.Interaction, 0, len(data))
 
 	for _, i := range data {
@@ -357,29 +357,25 @@ func (m *formDefinitionMapper) updateInteractions(data []commands.InteractionDat
 			interaction := updater.GetInteraction(domain.InteractionID(*i.ID))
 
 			if interaction == nil {
-				return fmt.Errorf("%w; interaction id=%s", common.ErrNotFound, *i.ID)
+				return nil, fmt.Errorf("%w; interaction id=%s", common.ErrNotFound, *i.ID)
 			}
 
 			if err := m.updateInteraction(i, interaction); err != nil {
-				return err
+				return nil, err
 			}
 
 			interactions = append(interactions, interaction)
 		} else {
 			interaction, err := m.createInteraction(i)
 			if err != nil {
-				return err
+				return nil, err
 			}
 
 			interactions = append(interactions, interaction)
 		}
 	}
 
-	if err := updater.ReplaceInteractions(interactions...); err != nil {
-		return err
-	}
-
-	return nil
+	return interactions, nil
 }
 
 func (m *formDefinitionMapper) createInteraction(i commands.InteractionData) (*domain.Interaction, error) {
