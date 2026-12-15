@@ -89,6 +89,10 @@ type ElementDefinitionRegistry = stratreg.StrategyRegistry[domain.ElementType, E
 
 type RuleEvaluationContext = domain.EvaluationContext
 
+type ExpressionGetter interface {
+	GetExpressions() domain.PositionElements[*domain.RuleExpression]
+}
+
 type RuleEvaluator interface {
-	Evaluate(context.Context, *domain.Rule, RuleEvaluationContext) (bool, error)
+	Evaluate(context.Context, ExpressionGetter, RuleEvaluationContext) (bool, error)
 }

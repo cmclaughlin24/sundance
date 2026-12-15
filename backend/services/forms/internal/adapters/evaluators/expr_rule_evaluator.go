@@ -27,8 +27,8 @@ func NewExprRuleEvaluator(logger *slog.Logger) *ExprRuleEvaluator {
 	return &ExprRuleEvaluator{logger}
 }
 
-func (e *ExprRuleEvaluator) Evaluate(ctx context.Context, r *domain.Rule, evalCtx ports.RuleEvaluationContext) (bool, error) {
-	stmt, err := e.statement(ctx, r)
+func (e *ExprRuleEvaluator) Evaluate(ctx context.Context, getter ports.ExpressionGetter, evalCtx ports.RuleEvaluationContext) (bool, error) {
+	stmt, err := e.statement(ctx, getter.GetExpressions())
 	if err != nil {
 		return false, err
 	}
@@ -55,10 +55,10 @@ func (e *ExprRuleEvaluator) Evaluate(ctx context.Context, r *domain.Rule, evalCt
 	return result, nil
 }
 
-func (e *ExprRuleEvaluator) statement(ctx context.Context, r *domain.Rule) (string, error) {
+func (e *ExprRuleEvaluator) statement(ctx context.Context, expressions []*domain.RuleExpression) (string, error) {
 	stmt := ""
 
-	for _, re := range r.GetExpressions() {
+	for _, re := range expressions {
 		statementFn, err := exprRegistry.Get(re.Operator)
 		if err != nil {
 			e.logger.WarnContext(ctx, "invalid expression operator", "operator", re.Operator)
