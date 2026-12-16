@@ -2,11 +2,17 @@ package processors
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"log/slog"
 	"slices"
 
 	"sundance/backend/services/forms/internal/core/domain"
 	"sundance/backend/services/forms/internal/core/ports"
+)
+
+var (
+	ErrSubmissionNotPermitted = errors.New("submisson values do not permit submit; form is read-only")
 )
 
 type ruleByTypeGetter interface {
@@ -40,6 +46,16 @@ func (r *submissionResolver) resolve(ctx context.Context, s *domain.Submission, 
 
 	base := domain.BaseEvalContext(s, fv)
 	resolved := make([]resolveElement, 0)
+
+	readonly, err := r.isReadonly(ctx, fv, base)
+	if err != nil {
+		return nil, err
+	}
+
+	if readonly {
+		r.logger.WarnContext(ctx, "submission values make form read-only; submit should have been blocked", "submission_id", s.ID, "form_id", s.FormID, "version_id", s.VersionID)
+		return nil, fmt.Errorf("%w, submission=%s version=%s", ErrSubmissionNotPermitted, s.ID, fv.ID)
+	}
 
 pageLoop:
 	for _, page := range fv.GetPages() {
@@ -184,6 +200,15 @@ func (r *submissionResolver) shouldValidate(ctx context.Context, rg ruleByTypeGe
 	rule := rg.GetRuleByType(domain.RuleTypeVisible)
 	if rule == nil {
 		return true, nil
+	}
+
+	return r.evaluator.Evaluate(ctx, rule, evalCtx)
+}
+
+func (r *submissionResolver) isReadonly(ctx context.Context, rg ruleByTypeGetter, evalCtx ports.RuleEvaluationContext) (bool, error) {
+	rule := rg.GetRuleByType(domain.RuleTypeReadOnly)
+	if rule == nil {
+		return false, nil
 	}
 
 	return r.evaluator.Evaluate(ctx, rule, evalCtx)
