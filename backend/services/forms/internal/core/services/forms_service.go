@@ -267,6 +267,12 @@ func (s *formsService) CreateVersion(ctx context.Context, cmd *commands.CreateFo
 		return nil, err
 	}
 
+	validator := newFormDefinitionValidator()
+	if err := validator.validate(pages, rules); err != nil {
+		s.logger.WarnContext(ctx, "version creation failed; invalid form definition", "tenant_id", cmd.TenantID, "form_id", cmd.FormID, "error", err)
+		return nil, err
+	}
+
 	if err := version.AddPages(pages...); err != nil {
 		s.logger.WarnContext(ctx, "version creation failed; domain invariant violation", "tenant_id", cmd.TenantID, "form_id", cmd.FormID, "error", err)
 		return nil, err
@@ -315,6 +321,12 @@ func (s *formsService) UpdateVersion(ctx context.Context, cmd *commands.UpdateFo
 	pages, rules, err := mapper.updateFormDefinition(version)
 	if err != nil {
 		s.logger.WarnContext(ctx, "version update failed; invalid form definition", "tenant_id", cmd.TenantID, "form_id", cmd.FormID, "version_id", cmd.VersionID, "error", err)
+		return nil, err
+	}
+
+	validator := newFormDefinitionValidator()
+	if err := validator.validate(pages, rules); err != nil {
+		s.logger.WarnContext(ctx, "version creation failed; invalid form definition", "tenant_id", cmd.TenantID, "form_id", cmd.FormID, "error", err)
 		return nil, err
 	}
 
