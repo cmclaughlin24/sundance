@@ -9,6 +9,7 @@ import (
 	"sundance/backend/services/forms/internal/core/domain"
 	"sundance/backend/services/forms/internal/core/processors"
 	"sundance/backend/services/forms/internal/core/services"
+	"sundance/backend/services/forms/internal/core/strategies"
 )
 
 type result[T any] struct {
@@ -74,6 +75,7 @@ func isBadRequest(err error) bool {
 		errors.Is(err, domain.ErrDuplicateSection) ||
 		errors.Is(err, domain.ErrMixedItemIndex) ||
 		errors.Is(err, domain.ErrSectionInstanceCount) ||
+		errors.Is(err, domain.ErrInvalidInteraction) ||
 		errors.Is(err, domain.ErrInvalidInteractionTrigger) ||
 		errors.Is(err, domain.ErrInvalidActionType) ||
 		errors.Is(err, domain.ErrInvalidActionAttributes) ||
@@ -88,5 +90,7 @@ func isBadRequest(err error) bool {
 		errors.Is(err, processors.ErrMissingCollectionIndex) ||
 		errors.Is(err, processors.ErrCollectionDepthMismatch) ||
 		errors.Is(err, processors.ErrUnsupportedCollectionDepth) ||
+		errors.Is(err, strategies.ErrElementRequired) ||
+		errors.Is(err, strategies.ErrElementValidation) ||
 		errors.Is(err, errSubmissionStatus)
 }
