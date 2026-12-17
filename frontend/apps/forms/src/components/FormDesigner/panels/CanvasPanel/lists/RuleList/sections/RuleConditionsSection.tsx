@@ -1,9 +1,9 @@
 import type { IPage } from "@/types/page";
 import {
-  RuleExpressionJoinOp,
-  RuleExpressionOp,
-  type IRuleExpression,
-} from "@/types/rule";
+  ExpressionJoinOp,
+  ExpressionOp,
+  type IExpression,
+} from "@/types/expression";
 import { getFlattenedElements } from "@/utils/form";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
@@ -16,9 +16,9 @@ import React from "react";
 import { RuleSectionCard } from "./RuleSectionCard";
 
 export interface RuleConditionsSectionProps {
-  expressions: IRuleExpression[];
+  expressions: IExpression[];
   pages: IPage[];
-  onChange: (expressions: IRuleExpression[]) => void;
+  onChange: (expressions: IExpression[]) => void;
 }
 
 export const RuleConditionsSection: React.FC<RuleConditionsSectionProps> =
@@ -28,11 +28,11 @@ export const RuleConditionsSection: React.FC<RuleConditionsSectionProps> =
 
     const handleAddCondition = () => {
       const defaultFieldKey = elements[0]?.key ?? "";
-      const newExpression: IRuleExpression = {
+      const newExpression: IExpression = {
         source: { type: "field", key: defaultFieldKey },
-        operator: RuleExpressionOp.Equal,
+        operator: ExpressionOp.Equal,
         value: "",
-        joinWithPrevious: RuleExpressionJoinOp.And,
+        joinWithPrevious: ExpressionJoinOp.And,
         position: sorted.length,
       };
 
@@ -41,7 +41,7 @@ export const RuleConditionsSection: React.FC<RuleConditionsSectionProps> =
 
     const handleExpressionChange = (
       index: number,
-      updated: IRuleExpression,
+      updated: IExpression,
     ) => {
       const next = [...sorted];
       next[index] = { ...updated, position: index };

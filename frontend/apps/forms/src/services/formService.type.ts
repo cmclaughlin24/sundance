@@ -1,11 +1,7 @@
 import type { ElementType } from "@/types/element";
 import type { ElementAttributes } from "@/types/elementAttributes";
-import type {
-  RuleExpressionJoinOp,
-  RuleExpressionOp,
-  RuleExprSourceType,
-  RuleType,
-} from "@/types/rule";
+import type { ExpressionJoinOp, ExpressionOp, ExprSourceType } from "@/types/expression";
+import type { RuleType } from "@/types/rule";
 
 export interface FormRequest {
   name: string;
@@ -54,9 +50,9 @@ export interface RuleRequest {
 }
 
 export interface RuleExpressionRequest {
-  source: { type: RuleExprSourceType; key: string };
-  operator: RuleExpressionOp;
-  joinWithPrevious?: RuleExpressionJoinOp;
+  source: { type: ExprSourceType; key: string };
+  operator: ExpressionOp;
+  joinWithPrevious?: ExpressionJoinOp;
   value: any;
   position: number;
 }

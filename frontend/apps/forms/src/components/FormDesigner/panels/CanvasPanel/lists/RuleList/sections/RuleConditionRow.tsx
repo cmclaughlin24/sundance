@@ -1,9 +1,9 @@
 import type { IPage } from "@/types/page";
 import {
-  RuleExpressionJoinOp,
-  RuleExpressionOp,
-  type IRuleExpression,
-} from "@/types/rule";
+  ExpressionJoinOp,
+  ExpressionOp,
+  type IExpression,
+} from "@/types/expression";
 import Box from "@mui/material/Box";
 import Select, { type SelectChangeEvent } from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
@@ -16,20 +16,20 @@ import { ruleConditionRowStyles } from "./RuleConditionRow.style";
 import React from "react";
 
 export interface RuleConditionRowProps {
-  expression: IRuleExpression;
+  expression: IExpression;
   index: number;
   pages: IPage[];
-  onChange: (updated: IRuleExpression) => void;
+  onChange: (updated: IExpression) => void;
   onDelete: () => void;
 }
 
-const operatorLabels: Record<RuleExpressionOp, string> = {
-  [RuleExpressionOp.Equal]: "equals (=)",
-  [RuleExpressionOp.NEqual]: "does not equal (≠)",
-  [RuleExpressionOp.GreaterThan]: "greater than (>)",
-  [RuleExpressionOp.GreaterThanEqualTo]: "greater than or equal (≥)",
-  [RuleExpressionOp.LessThan]: "less than (<)",
-  [RuleExpressionOp.LessThanEqualTo]: "less than or equal (≤)",
+const operatorLabels: Record<ExpressionOp, string> = {
+  [ExpressionOp.Equal]: "equals (=)",
+  [ExpressionOp.NEqual]: "does not equal (≠)",
+  [ExpressionOp.GreaterThan]: "greater than (>)",
+  [ExpressionOp.GreaterThanEqualTo]: "greater than or equal (≥)",
+  [ExpressionOp.LessThan]: "less than (<)",
+  [ExpressionOp.LessThanEqualTo]: "less than or equal (≤)",
 };
 
 export const RuleConditionRow: React.FC<RuleConditionRowProps> = function ({
@@ -44,11 +44,11 @@ export const RuleConditionRow: React.FC<RuleConditionRowProps> = function ({
   );
 
   const handleJoinOpChange = (
-    event: SelectChangeEvent<RuleExpressionJoinOp>,
+    event: SelectChangeEvent<ExpressionJoinOp>,
   ) => {
     onChange({
       ...expression,
-      joinWithPrevious: event.target.value as RuleExpressionJoinOp,
+      joinWithPrevious: event.target.value as ExpressionJoinOp,
     });
   };
 
@@ -59,10 +59,10 @@ export const RuleConditionRow: React.FC<RuleConditionRowProps> = function ({
     });
   };
 
-  const handleOperatorChange = (event: SelectChangeEvent<RuleExpressionOp>) => {
+  const handleOperatorChange = (event: SelectChangeEvent<ExpressionOp>) => {
     onChange({
       ...expression,
-      operator: event.target.value as RuleExpressionOp,
+      operator: event.target.value as ExpressionOp,
     });
   };
 
@@ -78,11 +78,11 @@ export const RuleConditionRow: React.FC<RuleConditionRowProps> = function ({
       {index > 0 ? (
         <FormControl size="small" sx={ruleConditionRowStyles.joinOpSelect}>
           <Select
-            value={expression.joinWithPrevious || RuleExpressionJoinOp.And}
+            value={expression.joinWithPrevious || ExpressionJoinOp.And}
             onChange={handleJoinOpChange}
           >
-            <MenuItem value={RuleExpressionJoinOp.And}>AND</MenuItem>
-            <MenuItem value={RuleExpressionJoinOp.Or}>OR</MenuItem>
+            <MenuItem value={ExpressionJoinOp.And}>AND</MenuItem>
+            <MenuItem value={ExpressionJoinOp.Or}>OR</MenuItem>
           </Select>
         </FormControl>
       ) : null}
@@ -106,7 +106,7 @@ export const RuleConditionRow: React.FC<RuleConditionRowProps> = function ({
 
       <FormControl size="small" sx={ruleConditionRowStyles.operatorSelect}>
         <Select
-          value={expression.operator || RuleExpressionOp.Equal}
+          value={expression.operator || ExpressionOp.Equal}
           onChange={handleOperatorChange}
         >
           {Object.entries(operatorLabels).map(([op, label]) => (

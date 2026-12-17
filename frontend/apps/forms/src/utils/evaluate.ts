@@ -1,30 +1,27 @@
 import {
-  RuleExpressionJoinOp,
-  RuleExpressionOp,
   type IRule,
-  type IRuleExpression,
   type IRuleState,
-  type RuleExprSourceType,
 } from "@/types/rule";
 import { sortPositioned } from "./position";
 import type { IPage } from "@/types/page";
 import type { SectionInstanceState } from "@/store/submission/SectionInstanceState";
 import * as ArrayUtils from "@/utils/array";
+import { ExpressionJoinOp, ExpressionOp, type ExprSourceType, type IExpression } from "@/types/expression";
 
 type EvaluatorFn = (fieldValue: any, target: any) => boolean;
 
-const evaluatorRegistry = new Map<RuleExpressionOp, EvaluatorFn>([
-  [RuleExpressionOp.Equal, (a, b) => a === b],
-  [RuleExpressionOp.NEqual, (a, b) => a !== b],
-  [RuleExpressionOp.LessThan, (a, b) => a < b],
-  [RuleExpressionOp.GreaterThan, (a, b) => a > b],
-  [RuleExpressionOp.LessThanEqualTo, (a, b) => a <= b],
-  [RuleExpressionOp.GreaterThanEqualTo, (a, b) => a >= b],
+const evaluatorRegistry = new Map<ExpressionOp, EvaluatorFn>([
+  [ExpressionOp.Equal, (a, b) => a === b],
+  [ExpressionOp.NEqual, (a, b) => a !== b],
+  [ExpressionOp.LessThan, (a, b) => a < b],
+  [ExpressionOp.GreaterThan, (a, b) => a > b],
+  [ExpressionOp.LessThanEqualTo, (a, b) => a <= b],
+  [ExpressionOp.GreaterThanEqualTo, (a, b) => a >= b],
 ]);
 
 export type EvalNamespace = Record<string, any>;
 
-export type EvalContext = Partial<Record<RuleExprSourceType, EvalNamespace>>;
+export type EvalContext = Partial<Record<ExprSourceType, EvalNamespace>>;
 
 export function buildFieldEvalNamespace(
   pages: IPage[] | null,
@@ -124,7 +121,7 @@ export function evaluateRule(rule: IRule, evalCtx: EvalContext): boolean {
 }
 
 function evaluateExpression(
-  exp: IRuleExpression,
+  exp: IExpression,
   evalCtx: EvalContext,
 ): boolean {
   const evaluator = evaluatorRegistry.get(exp.operator);
@@ -142,12 +139,12 @@ function evaluateExpression(
 function applyJoinOp(
   left: boolean,
   right: boolean,
-  exp: IRuleExpression,
+  exp: IExpression,
 ): boolean {
   switch (exp.joinWithPrevious) {
-    case RuleExpressionJoinOp.And:
+    case ExpressionJoinOp.And:
       return left && right;
-    case RuleExpressionJoinOp.Or:
+    case ExpressionJoinOp.Or:
       return left || right;
     default:
       throw new Error(`invalid join operator: ${exp.joinWithPrevious}`);

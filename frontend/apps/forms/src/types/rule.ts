@@ -1,39 +1,10 @@
-import type { HasPosition } from "./hasPosition";
+import type { ICondition } from "./condition";
 
 export type RuleType = "visible" | "required" | "readonly";
 
-export interface IRule {
+export interface IRule extends ICondition {
   id: string;
   type: RuleType;
-  expressions: IRuleExpression[];
-}
-
-export enum RuleExpressionOp {
-  Equal = "equal",
-  NEqual = "nequal",
-  LessThan = "lt",
-  GreaterThan = "gt",
-  LessThanEqualTo = "lte",
-  GreaterThanEqualTo = "gte",
-}
-
-export enum RuleExpressionJoinOp {
-  And = "and",
-  Or = "or",
-}
-
-export type RuleExprSourceType = "field" | "user_claim";
-
-export interface IRuleExprSource {
-  type: RuleExprSourceType;
-  key: string;
-}
-
-export interface IRuleExpression extends HasPosition {
-  source: IRuleExprSource;
-  operator: RuleExpressionOp;
-  value: any;
-  joinWithPrevious: RuleExpressionJoinOp;
 }
 
 export interface HasRules {

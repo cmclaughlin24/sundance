@@ -1,5 +1,6 @@
 import type { ElementAttributes } from "./elementAttributes";
 import type { IFormObject } from "./formObject";
+import type { IInteraction } from "./interaction";
 import type { HasRules } from "./rule";
 
 export type ElementType =
@@ -19,6 +20,7 @@ export interface IElement extends IFormObject, HasRules {
   type: ElementType;
   tags: IElementTagMapping[];
   attributes: ElementAttributes;
+  interactions: IInteraction[];
 }
 
 export interface IElementTagMapping {
