@@ -18,6 +18,7 @@ import { SelectionChip } from "./SelectionChip";
 import z from "zod";
 import { ErrorMessages } from "@/constants/errorMessages";
 import TextField from "@mui/material/TextField";
+import type { ElementEvent } from "../../types/ElementComponent";
 
 export interface BaseSearchFieldElementProps {
   id: string;
@@ -33,7 +34,7 @@ export interface BaseSearchFieldElementProps {
   loading?: boolean;
   loadError?: string;
   onSearch: (event: string) => void;
-  onChange: (event: LookupValue | LookupValue[]) => void;
+  onChange: (event: ElementEvent) => void;
 }
 
 export const BaseSearchFieldElement: React.FC<BaseSearchFieldElementProps> =
@@ -96,7 +97,7 @@ export const BaseSearchFieldElement: React.FC<BaseSearchFieldElementProps> =
       );
     };
 
-    const handleClear = () => onChange([]);
+    const handleClear = () => onChange({ type: "clear" });
 
     const preventFormSubmit = (event: React.KeyboardEvent<HTMLElement>) => {
       if (event.key === "Enter") {
@@ -109,7 +110,10 @@ export const BaseSearchFieldElement: React.FC<BaseSearchFieldElementProps> =
         return;
       }
 
-      onChange(value.filter((v: LookupValue) => v !== option.value));
+      onChange({
+        type: "change",
+        value: value.filter((v: LookupValue) => v !== option.value),
+      });
     };
 
     const handleInputChange = (
@@ -141,7 +145,7 @@ export const BaseSearchFieldElement: React.FC<BaseSearchFieldElementProps> =
         selected = value[0]?.value;
       }
 
-      onChange(selected);
+      onChange({ type: "select", value: selected, selected: {} });
     };
 
     const handleRenderInput = (props: AutocompleteRenderInputParams) => {

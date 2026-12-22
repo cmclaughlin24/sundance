@@ -1,5 +1,5 @@
 import { checkElementType } from "@/utils/error";
-import type { ElementComponent } from "../renderer/ElementRenderer";
+import type { ElementComponent } from "../types/ElementComponent";
 import {
   useElementErrors,
   useElementValue,
@@ -14,7 +14,7 @@ import type { ToggleElementAttributes } from "@/types/elementAttributes";
 export const ToggleFieldElement: ElementComponent = function ({
   element,
   ruleState,
-  onChange,
+  onEvent,
 }) {
   checkElementType(element.type, "toggle");
 
@@ -27,7 +27,7 @@ export const ToggleFieldElement: ElementComponent = function ({
   });
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    onChange(event.target.value);
+    onEvent({ type: "change", value: event.target.value });
   };
 
   const handleBlur = () => {

@@ -1,12 +1,15 @@
-import {
-  type IRule,
-  type IRuleState,
-} from "@/types/rule";
+import { type IRule, type IRuleState } from "@/types/rule";
 import { sortPositioned } from "./position";
 import type { IPage } from "@/types/page";
 import type { SectionInstanceState } from "@/store/submission/SectionInstanceState";
 import * as ArrayUtils from "@/utils/array";
-import { ExpressionJoinOp, ExpressionOp, type ExprSourceType, type IExpression } from "@/types/expression";
+import {
+  ExpressionJoinOp,
+  ExpressionOp,
+  type ExprSourceType,
+  type IExpression,
+} from "@/types/expression";
+import type { ICondition } from "@/types/condition";
 
 type EvaluatorFn = (fieldValue: any, target: any) => boolean;
 
@@ -62,6 +65,27 @@ export function buildFieldEvalNamespace(
   return namespace;
 }
 
+export function applyOverrides(
+  ctx: EvalContext,
+  overrides?: EvalContext,
+): EvalContext {
+  if (!overrides) {
+    return ctx;
+  }
+
+  const merged: EvalContext = { ...ctx };
+  const entries = Object.entries(overrides) as [
+    keyof EvalContext,
+    Record<string, any>,
+  ][];
+
+  for (const [source, values] of entries) {
+    merged[source] = { ...ctx[source], ...values };
+  }
+
+  return merged;
+}
+
 export function evaluateRules(
   rules: IRule[],
   evalCtx: EvalContext,
@@ -82,7 +106,7 @@ export function evaluateRules(
   }
 
   for (const rule of rules) {
-    const result = evaluateRule(rule, evalCtx);
+    const result = evaluateCondition(rule, evalCtx);
 
     switch (rule.type) {
       case "visible":
@@ -100,8 +124,11 @@ export function evaluateRules(
   return state;
 }
 
-export function evaluateRule(rule: IRule, evalCtx: EvalContext): boolean {
-  const expressions = sortPositioned(rule.expressions);
+export function evaluateCondition(
+  condition: ICondition,
+  evalCtx: EvalContext,
+): boolean {
+  const expressions = sortPositioned(condition.expressions);
   let result = false;
   let ctx = evalCtx ?? {};
 
@@ -120,10 +147,7 @@ export function evaluateRule(rule: IRule, evalCtx: EvalContext): boolean {
   return result;
 }
 
-function evaluateExpression(
-  exp: IExpression,
-  evalCtx: EvalContext,
-): boolean {
+function evaluateExpression(exp: IExpression, evalCtx: EvalContext): boolean {
   const evaluator = evaluatorRegistry.get(exp.operator);
 
   if (!evaluator) {
@@ -136,11 +160,7 @@ function evaluateExpression(
   return evaluator(value, exp.value);
 }
 
-function applyJoinOp(
-  left: boolean,
-  right: boolean,
-  exp: IExpression,
-): boolean {
+function applyJoinOp(left: boolean, right: boolean, exp: IExpression): boolean {
   switch (exp.joinWithPrevious) {
     case ExpressionJoinOp.And:
       return left && right;

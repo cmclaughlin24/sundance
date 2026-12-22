@@ -1,5 +1,4 @@
 import { checkElementType } from "@/utils/error";
-import type { ElementComponent } from "../renderer/ElementRenderer";
 import { FieldElementContainer } from "../layout/FieldElementContainer";
 import type { DateElementAttributes } from "@/types/elementAttributes";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
@@ -11,11 +10,12 @@ import {
   useElementDispatch,
 } from "@/store/submission/useSubmissionContext";
 import { z } from "zod";
+import type { ElementComponent } from "../types/ElementComponent";
 
 export const DateFieldElement: ElementComponent = function ({
   element,
   ruleState,
-  onChange,
+  onEvent,
 }) {
   checkElementType(element.type, "date");
 
@@ -30,7 +30,9 @@ export const DateFieldElement: ElementComponent = function ({
   });
 
   const handleChange = (value: Dayjs | null) => {
-    onChange(value ? value.toISOString() : null);
+    value
+      ? onEvent({ type: "change", value: value.toISOString() })
+      : onEvent({ type: "clear" });
   };
 
   const handleBlur = () => {

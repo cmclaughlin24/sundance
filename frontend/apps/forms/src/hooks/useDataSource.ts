@@ -3,7 +3,7 @@ import { useEvalContext } from "@/store/submission/evalContext";
 import type { IBindingSource, IDataSourceRef, ILookup } from "@/types/data";
 import { useDataSourcesService } from "./useHttpService";
 import { useMemo } from "react";
-import type { EvalContext } from "@/utils/evaluate";
+import { applyOverrides, type EvalContext } from "@/utils/evaluate";
 import { useTenantId } from "@/store/formDefinition/useFormDefinitionContext";
 
 export function useDataSource(
@@ -68,25 +68,4 @@ function resolveBindings(
   }
 
   return filters;
-}
-
-function applyOverrides(
-  ctx: EvalContext,
-  overrides?: EvalContext,
-): EvalContext {
-  if (!overrides) {
-    return ctx;
-  }
-
-  const merged: EvalContext = { ...ctx };
-  const entries = Object.entries(overrides) as [
-    keyof EvalContext,
-    Record<string, any>,
-  ][];
-
-  for (const [source, values] of entries) {
-    merged[source] = { ...ctx[source], ...values };
-  }
-
-  return merged;
 }

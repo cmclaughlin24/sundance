@@ -2,7 +2,7 @@ import MuiSelectField, { type SelectChangeEvent } from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
 import FormHelperText from "@mui/material/FormHelperText";
-import type { ElementComponent } from "../renderer/ElementRenderer";
+import type { ElementComponent, ElementEvent } from "../types/ElementComponent";
 import type { ILookup, LookupValue } from "@/types/data";
 import type { SelectElementAttributes } from "@/types/elementAttributes";
 import { checkElementType } from "@/utils/error";
@@ -24,7 +24,7 @@ interface BaseSelectFieldElementProps {
   multiple?: boolean;
   minSelected?: number;
   maxSelected?: number;
-  onChange: (event: any) => void;
+  onEvent: (event: ElementEvent) => void;
 }
 
 const BaseSelectFieldElement: React.FC<BaseSelectFieldElementProps> =
@@ -37,7 +37,7 @@ const BaseSelectFieldElement: React.FC<BaseSelectFieldElementProps> =
     maxSelected,
     id,
     elementId,
-    onChange,
+    onEvent,
   }) {
     const { setError } = useElementDispatch();
     const value = useElementValue<LookupValue | LookupValue[]>(
@@ -56,7 +56,7 @@ const BaseSelectFieldElement: React.FC<BaseSelectFieldElementProps> =
     const handleChange = (
       event: SelectChangeEvent<LookupValue | LookupValue[]>,
     ) => {
-      onChange(event.target.value);
+      onEvent({ type: "select", value: event.target.value, selected: {} });
     };
 
     const handleBlur = () => {
@@ -94,7 +94,7 @@ const BaseSelectFieldElement: React.FC<BaseSelectFieldElementProps> =
 const StaticSelectFieldElement: ElementComponent = function ({
   element,
   ruleState,
-  onChange,
+  onEvent,
 }) {
   const attr = element.attributes as SelectElementAttributes;
   return (
@@ -107,7 +107,7 @@ const StaticSelectFieldElement: ElementComponent = function ({
       minSelected={attr.minSelected}
       maxSelected={attr.maxSelected}
       data={attr.data}
-      onChange={onChange}
+      onEvent={onEvent}
     />
   );
 };
@@ -115,7 +115,7 @@ const StaticSelectFieldElement: ElementComponent = function ({
 const DynamicSelectFieldElement: ElementComponent = function ({
   element,
   ruleState,
-  onChange,
+  onEvent,
 }) {
   const attr = element.attributes as SelectElementAttributes;
   const { data, isLoading } = useDataSource(attr.dataSourceRef!);
@@ -130,7 +130,7 @@ const DynamicSelectFieldElement: ElementComponent = function ({
       minSelected={attr.minSelected}
       maxSelected={attr.maxSelected}
       data={data || []}
-      onChange={onChange}
+      onEvent={onEvent}
     />
   );
 };
@@ -138,7 +138,7 @@ const DynamicSelectFieldElement: ElementComponent = function ({
 export const SelectFieldElement: ElementComponent = function ({
   element,
   ruleState,
-  onChange,
+  onEvent: onEvent,
 }) {
   checkElementType(element.type, "select");
 
@@ -151,7 +151,11 @@ export const SelectFieldElement: ElementComponent = function ({
 
   return (
     <FieldElementContainer element={element}>
-      <Component element={element} ruleState={ruleState} onChange={onChange} />
+      <Component
+        element={element}
+        ruleState={ruleState}
+        onEvent={onEvent}
+      />
     </FieldElementContainer>
   );
 };

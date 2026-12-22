@@ -1,5 +1,4 @@
 import { checkElementType } from "@/utils/error";
-import type { ElementComponent } from "../renderer/ElementRenderer";
 import type { CheckboxElementAttributes } from "@/types/elementAttributes";
 import type { ILookup } from "@/types/data";
 import MuiCheckbox from "@mui/material/Checkbox";
@@ -8,6 +7,7 @@ import Box from "@mui/material/Box";
 import type { ChangeEvent } from "react";
 import { FieldElementContainer } from "../layout/FieldElementContainer";
 import { useDataSource } from "@/hooks/useDataSource";
+import type { ElementComponent } from "../types/ElementComponent";
 
 interface BaseCheckboxFieldElementProps {
   data: ILookup[];
@@ -45,7 +45,7 @@ export const BaseCheckboxFieldElement: React.FC<BaseCheckboxFieldElementProps> =
 const StaticCheckboxElement: ElementComponent = function ({
   element,
   ruleState,
-  onChange,
+  onEvent,
 }) {
   const attr = element.attributes as CheckboxElementAttributes;
 
@@ -55,7 +55,7 @@ const StaticCheckboxElement: ElementComponent = function ({
       isCheckedByDefault={attr.isCheckedByDefault}
       required={ruleState.required}
       readonly={ruleState.readonly}
-      onChange={onChange}
+      onChange={(payload) => onEvent({ type: "change", value: payload })}
     />
   );
 };
@@ -63,7 +63,7 @@ const StaticCheckboxElement: ElementComponent = function ({
 const DynamicCheckboxElement: ElementComponent = function ({
   element,
   ruleState,
-  onChange,
+  onEvent,
 }) {
   const attr = element.attributes as CheckboxElementAttributes;
   const { data, isLoading } = useDataSource(attr.dataSourceRef!);
@@ -74,7 +74,7 @@ const DynamicCheckboxElement: ElementComponent = function ({
       isCheckedByDefault={attr.isCheckedByDefault}
       required={ruleState.required}
       readonly={ruleState.readonly || isLoading}
-      onChange={onChange}
+      onChange={(payload) => onEvent({ type: "change", value: payload })}
     />
   );
 };
@@ -82,7 +82,7 @@ const DynamicCheckboxElement: ElementComponent = function ({
 export const CheckboxFieldElement: ElementComponent = function ({
   element,
   ruleState,
-  onChange,
+  onEvent: onInteraction,
 }) {
   checkElementType(element.type, "checkbox");
 
@@ -95,7 +95,7 @@ export const CheckboxFieldElement: ElementComponent = function ({
 
   return (
     <FieldElementContainer element={element}>
-      <Component element={element} ruleState={ruleState} onChange={onChange} />
+      <Component element={element} ruleState={ruleState} onEvent={onInteraction} />
     </FieldElementContainer>
   );
 };

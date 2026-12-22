@@ -1,5 +1,5 @@
 import type { NumberElementAttributes } from "@/types/elementAttributes";
-import type { ElementComponent } from "../renderer/ElementRenderer";
+import type { ElementComponent } from "../types/ElementComponent";
 import { FieldElementContainer } from "../layout/FieldElementContainer";
 import MuiTextField from "@mui/material/TextField";
 import type { ChangeEvent } from "react";
@@ -14,7 +14,7 @@ import { z } from "zod";
 export const NumberFieldElement: ElementComponent = function ({
   element,
   ruleState,
-  onChange,
+  onEvent,
 }) {
   checkElementType(element.type, "number");
 
@@ -32,7 +32,7 @@ export const NumberFieldElement: ElementComponent = function ({
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     const raw = event.target.value;
-    onChange(raw === "" ? "" : Number(raw));
+    onEvent({ type: "change", value: raw === "" ? "" : Number(raw) });
   };
 
   const handleBlur = () => {

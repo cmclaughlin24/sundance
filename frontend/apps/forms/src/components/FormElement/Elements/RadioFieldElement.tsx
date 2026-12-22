@@ -1,5 +1,5 @@
 import { checkElementType } from "@/utils/error";
-import type { ElementComponent } from "../renderer/ElementRenderer";
+import type { ElementComponent } from "../types/ElementComponent";
 import type { RadioElementAttributes } from "@/types/elementAttributes";
 import {
   useElementErrors,
@@ -17,7 +17,7 @@ import FormControlLabel from "@mui/material/FormControlLabel";
 export const RadioFieldElement: ElementComponent = function ({
   element,
   ruleState,
-  onChange,
+  onEvent,
 }) {
   checkElementType(element.type, "radio");
 
@@ -33,7 +33,7 @@ export const RadioFieldElement: ElementComponent = function ({
   });
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    onChange(event.target.value);
+    onEvent({ type: "change", value: event.target.value });
   };
 
   const handleBlur = () => {

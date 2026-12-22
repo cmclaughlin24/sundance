@@ -22,6 +22,7 @@ import { FormFooter } from "../layout/FormFooter/FormFooter";
 import { FormFooterActions } from "../layout/FormFooter/FormFooterActions";
 import type { FormRendererSlotProps } from "../FormElement.type";
 import { getFormRendererSlotProp } from "./rendererDefaults";
+import { InteractionProvider } from "../providers/interaction/InteractionProvider";
 
 export interface FormRendererProps {
   onSubmit: (values: ISubmissionSection[]) => void;
@@ -93,48 +94,50 @@ export const FormRenderer: React.FC<FormRendererProps> = function ({
 
   return (
     <EvalContextContext value={evalCtx}>
-      <Box
-        component="form"
-        sx={rendererStyles["form"]}
-        onSubmit={handleSubmit}
-        id={form.id}
-        ref={formRef}
-      >
-        <PageTitle name={form!.name} description={form!.description} />
-        <AnimatePresence mode="wait">
-          <PageRenderer page={page} key={page.id} />
-        </AnimatePresence>
-      </Box>
-      <FormFooter progress={progress} variant="compact">
-        <FormFooterActions>
-          {getFormRendererSlotProp("buttons.cancel.show", slotProps) && (
-            <Button variant="contained" color="secondary" onClick={onCancel}>
-              {getFormRendererSlotProp("buttons.cancel.label", slotProps)}
-            </Button>
-          )}
-          {pages.length > 1 && pageIndex > 0 && (
-            <Button variant="outlined" onClick={() => handlePageChange(-1)}>
-              Previous
-            </Button>
-          )}
-          {!isLastPage && (
-            <Button variant="outlined" onClick={() => handlePageChange(1)}>
-              Next
-            </Button>
-          )}
-          {isLastPage &&
-            getFormRendererSlotProp("buttons.submit.show", slotProps) && (
-              <Button
-                variant="contained"
-                type="submit"
-                disabled={readonly}
-                form={form.id}
-              >
-                {getFormRendererSlotProp("buttons.submit.label", slotProps)}
+      <InteractionProvider>
+        <Box
+          component="form"
+          sx={rendererStyles["form"]}
+          onSubmit={handleSubmit}
+          id={form.id}
+          ref={formRef}
+        >
+          <PageTitle name={form!.name} description={form!.description} />
+          <AnimatePresence mode="wait">
+            <PageRenderer page={page} key={page.id} />
+          </AnimatePresence>
+        </Box>
+        <FormFooter progress={progress} variant="compact">
+          <FormFooterActions>
+            {getFormRendererSlotProp("buttons.cancel.show", slotProps) && (
+              <Button variant="contained" color="secondary" onClick={onCancel}>
+                {getFormRendererSlotProp("buttons.cancel.label", slotProps)}
               </Button>
             )}
-        </FormFooterActions>
-      </FormFooter>
+            {pages.length > 1 && pageIndex > 0 && (
+              <Button variant="outlined" onClick={() => handlePageChange(-1)}>
+                Previous
+              </Button>
+            )}
+            {!isLastPage && (
+              <Button variant="outlined" onClick={() => handlePageChange(1)}>
+                Next
+              </Button>
+            )}
+            {isLastPage &&
+              getFormRendererSlotProp("buttons.submit.show", slotProps) && (
+                <Button
+                  variant="contained"
+                  type="submit"
+                  disabled={readonly}
+                  form={form.id}
+                >
+                  {getFormRendererSlotProp("buttons.submit.label", slotProps)}
+                </Button>
+              )}
+          </FormFooterActions>
+        </FormFooter>
+      </InteractionProvider>
     </EvalContextContext>
   );
 };

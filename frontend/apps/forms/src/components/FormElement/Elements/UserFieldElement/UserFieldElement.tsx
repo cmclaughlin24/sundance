@@ -1,6 +1,5 @@
 import { checkElementType } from "@/utils/error";
 import { FieldElementContainer } from "../../layout/FieldElementContainer";
-import type { ElementComponent } from "../../renderer/ElementRenderer";
 import {
   useElementErrors,
   useElementValue,
@@ -21,13 +20,14 @@ import z from "zod";
 import { ErrorMessages } from "@/constants/errorMessages";
 import * as ArrayUtils from "@/utils/array";
 import { useAsyncData } from "@/hooks/useAsyncData";
+import type { ElementComponent } from "../../types/ElementComponent";
 
 const minimumSearchCharacters = 6;
 
 export const UserFieldElement: ElementComponent = function ({
   element,
   ruleState,
-  onChange,
+  onEvent,
 }) {
   checkElementType(element.type, "user");
 
@@ -69,7 +69,7 @@ export const UserFieldElement: ElementComponent = function ({
   );
 
   const updateValue = (value: IUserLookup[]) => {
-    onChange(value);
+    onEvent({ type: "change", value });
     handleBlur(value);
   };
 

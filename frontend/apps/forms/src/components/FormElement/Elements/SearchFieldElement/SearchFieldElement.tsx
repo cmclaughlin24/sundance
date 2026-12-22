@@ -1,16 +1,16 @@
 import { useMemo, useState } from "react";
-import type { ElementComponent } from "../../renderer/ElementRenderer";
 import type { SearchElementAttributes } from "@/types/elementAttributes";
 import { BaseSearchFieldElement } from "./BaseSearchFieldElement";
 import { filterLookups } from "@/utils/filter";
 import { useDataSource } from "@/hooks/useDataSource";
 import { checkElementType } from "@/utils/error";
 import { FieldElementContainer } from "../../layout/FieldElementContainer";
+import type { ElementComponent } from "../../types/ElementComponent";
 
 const StaticSearchFieldElement: ElementComponent = function ({
   element,
   ruleState,
-  onChange,
+  onEvent,
 }) {
   const [filter, setFilter] = useState("");
   const attr = element.attributes as SearchElementAttributes;
@@ -31,7 +31,7 @@ const StaticSearchFieldElement: ElementComponent = function ({
       data={data ?? []}
       defaultValue={attr.defaultValue}
       onSearch={handleSearch}
-      onChange={onChange}
+      onChange={onEvent}
     />
   );
 };
@@ -39,7 +39,7 @@ const StaticSearchFieldElement: ElementComponent = function ({
 const DynamicSearchFieldElement: ElementComponent = function ({
   element,
   ruleState,
-  onChange,
+  onEvent,
 }) {
   const attr = element.attributes as SearchElementAttributes;
   const [searchTerm, setSearchTerm] = useState("");
@@ -65,7 +65,7 @@ const DynamicSearchFieldElement: ElementComponent = function ({
       loading={isLoading}
       loadError={error ? "Unable to load search results." : ""}
       onSearch={handleSearch}
-      onChange={onChange}
+      onChange={onEvent}
     />
   );
 };
@@ -73,7 +73,7 @@ const DynamicSearchFieldElement: ElementComponent = function ({
 export const SearchFieldElement: ElementComponent = function ({
   element,
   ruleState,
-  onChange,
+  onEvent,
 }) {
   checkElementType(element.type, "search");
 
@@ -84,7 +84,7 @@ export const SearchFieldElement: ElementComponent = function ({
 
   return (
     <FieldElementContainer element={element}>
-      <Component element={element} ruleState={ruleState} onChange={onChange} />
+      <Component element={element} ruleState={ruleState} onEvent={onEvent} />
     </FieldElementContainer>
   );
 };

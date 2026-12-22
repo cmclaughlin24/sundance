@@ -5,7 +5,6 @@ export interface StaticValueSource {
 
 export interface ElementValueSource {
   type: "element";
-  property: string;
 }
 
 export interface PropertyValueSource {

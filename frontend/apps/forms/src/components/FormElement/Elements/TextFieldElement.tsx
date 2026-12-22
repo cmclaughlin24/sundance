@@ -1,5 +1,5 @@
 import type { TextElementAttributes } from "@/types/elementAttributes";
-import type { ElementComponent } from "../renderer/ElementRenderer";
+import type { ElementComponent } from "../types/ElementComponent";
 import { FieldElementContainer } from "../layout/FieldElementContainer";
 import MuiTextField from "@mui/material/TextField";
 import { type ChangeEvent } from "react";
@@ -14,7 +14,7 @@ import { z, ZodString } from "zod";
 export const TextFieldElement: ElementComponent = function ({
   element,
   ruleState,
-  onChange,
+  onEvent,
 }) {
   checkElementType(element.type, "text");
 
@@ -32,7 +32,7 @@ export const TextFieldElement: ElementComponent = function ({
   const handleChange = (
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
-    onChange(event.target.value);
+    onEvent({ type: "change", value: event.target.value });
   };
 
   const handleBlur = () => {

@@ -1,11 +1,7 @@
 import { type ElementType, type IElement } from "@/types/element";
 import { TextFieldElement } from "../Elements/TextFieldElement";
-import {
-  useElementRuleState,
-  useElementDispatch,
-} from "@/store/submission/useSubmissionContext";
+import { useElementRuleState } from "@/store/submission/useSubmissionContext";
 import { NumberFieldElement } from "../Elements/NumberFieldElement";
-import type { IRuleState } from "@/types/rule";
 import { SelectFieldElement } from "../Elements/SelectFieldElement";
 import { CheckboxFieldElement } from "../Elements/CheckboxFieldElement";
 import { DateFieldElement } from "../Elements/DateFieldElement";
@@ -17,12 +13,8 @@ import { SegmentedFieldElement } from "../Elements/SegmentedFieldElement";
 import { ToggleFieldElement } from "../Elements/ToggleFieldElement";
 import { UserFieldElement } from "../Elements/UserFieldElement/UserFieldElement";
 import { SearchFieldElement } from "../Elements/SearchFieldElement/SearchFieldElement";
-
-export type ElementComponent = React.FC<{
-  element: IElement;
-  ruleState: IRuleState;
-  onChange: (value: any) => void;
-}>;
+import type { ElementComponent } from "../types/ElementComponent";
+import { useInteraction } from "../providers/interaction/useInteraction";
 
 const registry = new Map<ElementType, ElementComponent>([
   ["checkbox", CheckboxFieldElement],
@@ -40,12 +32,8 @@ const registry = new Map<ElementType, ElementComponent>([
 export const ElementRenderer: React.FC<{ element: IElement }> = function ({
   element,
 }) {
-  const { setValue } = useElementDispatch();
+  const dispatch = useInteraction(element.key);
   const ruleState = useElementRuleState(element);
-
-  const handleChange = (value: any) => {
-    setValue(element.id, value);
-  };
 
   const Component = registry.get(element.type);
 
@@ -62,11 +50,7 @@ export const ElementRenderer: React.FC<{ element: IElement }> = function ({
       animate="animate"
       exit="exit"
     >
-      <Component
-        element={element}
-        ruleState={ruleState}
-        onChange={handleChange}
-      />
+      <Component element={element} ruleState={ruleState} onEvent={dispatch} />
     </Box>
   );
 };
