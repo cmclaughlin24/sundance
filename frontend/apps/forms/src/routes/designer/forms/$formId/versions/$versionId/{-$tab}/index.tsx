@@ -32,6 +32,7 @@ import {
 } from "@/utils/form";
 import { FormTags } from "@/components/FormDesigner/FormTags/FormTags";
 import { ReferenceData } from "@/components/FormDesigner/ReferenceData/ReferenceData";
+import { FormInteractions } from "@/components/FormDesigner/FormInteractions/FormInteractions";
 
 const token = "placeholder";
 
@@ -54,6 +55,7 @@ export const Route = createFileRoute(
 
 enum FormDesignerTab {
   Build = "build",
+  Interactions = "interactions",
   ReferenceData = "reference-data",
   Rules = "rules",
   Settings = "settings",
@@ -64,6 +66,7 @@ enum FormDesignerTab {
 const TAB_ORDER = [
   FormDesignerTab.Build,
   FormDesignerTab.Rules,
+  FormDesignerTab.Interactions,
   FormDesignerTab.Tags,
   FormDesignerTab.ReferenceData,
   FormDesignerTab.Versions,
@@ -245,6 +248,7 @@ const PageComponent: React.FC<{
         <Tabs value={tab} onChange={handleTabChange}>
           <Tab label="Build" value={FormDesignerTab.Build} />
           <Tab label="Rules" value={FormDesignerTab.Rules} />
+          <Tab label="Interactions" value={FormDesignerTab.Interactions} />
           <Tab label="Tags" value={FormDesignerTab.Tags} />
           <Tab label="Reference Data" value={FormDesignerTab.ReferenceData} />
           <Tab label="Version" value={FormDesignerTab.Versions} />
@@ -257,6 +261,9 @@ const PageComponent: React.FC<{
         </TabPanel>
         <TabPanel value={FormDesignerTab.Rules}>
           <FormRules />
+        </TabPanel>
+        <TabPanel value={FormDesignerTab.Interactions}>
+          <FormInteractions />
         </TabPanel>
         <TabPanel value={FormDesignerTab.Tags}>
           <FormTags />
