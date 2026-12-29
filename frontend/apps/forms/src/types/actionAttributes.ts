@@ -1,12 +1,12 @@
 import type { ValueSource } from "./valueSource";
 
 export interface SetValueActionAttributes {
-  TargetElementKey: string;
+  targetElementKey: string;
   Source: ValueSource;
 }
 
 export interface ClearActionAttributes {
-  TargetElementKey: string;
+  targetElementKey: string;
 }
 
 export type ActionAttributes = SetValueActionAttributes | ClearActionAttributes;

@@ -6,7 +6,7 @@ import type {
 import type { IInteraction } from "@/types/interaction";
 import type { Action } from "@/types/action";
 import type { IElement } from "@/types/element";
-import { type Edge, type Node, type XYPosition } from "@xyflow/react";
+import { Position, type Edge, type Node, type XYPosition } from "@xyflow/react";
 import * as ArrayUtils from "@/utils/array";
 
 const X: Readonly<{ ELEMENT: number; INTERACTION: number; ACTION: number }> = {
@@ -82,6 +82,8 @@ export function toNodes(elements: IElement[]): {
           id: `${interaction.id}->${action.id}`,
           source: interaction.id,
           target: action.id,
+          label: action.type,
+          animated: true,
         });
 
         actionY += ROW_HEIGHT;
@@ -102,6 +104,10 @@ function toElementNode(
 ): Node<ElementNodeData> {
   return {
     id: element.id,
+    type: "element",
+    className: "react-flow__node-input",
+    selectable: false,
+    sourcePosition: Position.Right,
     position,
     data: { label: element.name || element.key },
   };
@@ -113,6 +119,10 @@ function toInteractionNode(
 ): Node<InteractionNodeData> {
   return {
     id: interaction.id,
+    type: "interaction",
+    className: "react-flow__node-input",
+    sourcePosition: Position.Right,
+    targetPosition: Position.Left,
     position,
     data: { label: interaction.trigger },
   };
@@ -124,8 +134,10 @@ function toActionNode(
 ): Node<ActionNodeData> {
   return {
     id: action.id,
+    type: "output",
+    targetPosition: Position.Left,
     position,
-    data: { label: action.attributes.TargetElementKey },
+    data: { label: action.attributes.targetElementKey },
   };
 }
 

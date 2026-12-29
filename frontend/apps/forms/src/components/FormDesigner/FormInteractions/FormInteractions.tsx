@@ -6,9 +6,10 @@ import * as ArrayUtils from "@/utils/array";
 import Box from "@mui/material/Box";
 import { formInteractionsStyles as styles } from "./FormInteractions.styles";
 import { ReactFlow } from "@xyflow/react";
-import "@xyflow/react/style.css";
 import { InteractionDetailsPanel } from "./InteractionDetailsPanel";
 import { toNodes } from "./utils";
+import { nodeType } from "./nodes/nodeTypes";
+import "@xyflow/react/style.css";
 
 export const FormInteractions: React.FC = function () {
   const { version } = useFormSnapshot();
@@ -25,7 +26,13 @@ export const FormInteractions: React.FC = function () {
 
   if (ArrayUtils.hasLengthGreaterThan(nodes, 0)) {
     content = (
-      <ReactFlow nodes={nodes} edges={edges} nodesDraggable={false} fitView />
+      <ReactFlow
+        nodeTypes={nodeType}
+        nodes={nodes}
+        edges={edges}
+        nodesDraggable={false}
+        fitView
+      />
     );
   }
 

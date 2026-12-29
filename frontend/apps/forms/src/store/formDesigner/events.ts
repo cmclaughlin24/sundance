@@ -190,3 +190,8 @@ export type PasteRuleEvent = {
   type: "PasteRule";
   rule: IFlatRule;
 };
+
+export type AddInteraction = {
+  type: "AddInteraction";
+  elementId: string;
+};

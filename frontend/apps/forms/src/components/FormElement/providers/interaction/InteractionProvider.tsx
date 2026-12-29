@@ -94,7 +94,7 @@ export const InteractionProvider: React.FC<React.PropsWithChildren> =
           }
 
           for (const action of sortPositioned(interaction.actions)) {
-            const targetKey = action.attributes.TargetElementKey;
+            const targetKey = action.attributes.targetElementKey;
             const target = elementsByKey.get(targetKey);
 
             if (!target) {
