@@ -5,18 +5,43 @@ import { useMemo } from "react";
 import * as ArrayUtils from "@/utils/array";
 import Box from "@mui/material/Box";
 import { formInteractionsStyles as styles } from "./FormInteractions.styles";
-import { ReactFlow } from "@xyflow/react";
-import { InteractionDetailsPanel } from "./InteractionDetailsPanel";
+import { ReactFlow, type Node, type NodeMouseHandler } from "@xyflow/react";
 import { toNodes } from "./utils";
 import { nodeType } from "./nodes/nodeTypes";
 import "@xyflow/react/style.css";
+import { NodeDetails } from "./NodeDetails/NodeDetails";
+import NodeSelectionProvider, {
+  useNodeSelectionContext,
+  type SelectedNode,
+} from "./providers/NodeSelectionProvider";
+import type {
+  ActionNodeData,
+  InteractionNodeData,
+} from "./FormInteractions.type";
 
-export const FormInteractions: React.FC = function () {
+const Component: React.FC = function () {
+  const { onSelect } = useNodeSelectionContext();
   const { version } = useFormSnapshot();
   const { nodes, edges } = useMemo(() => {
     const elements = getFlattenedElements(version.pages);
     return toNodes(elements);
   }, [version]);
+
+  const handleNodeClick: NodeMouseHandler<Node> = (_, node) => {
+    let selected: SelectedNode | null = null;
+
+    if (node.type === "interaction") {
+      const data = node.data as InteractionNodeData;
+      selected = data.selected;
+    } else if (node.type === "action") {
+      const data = node.data as ActionNodeData;
+      selected = data.selected;
+    }
+
+    if (selected) {
+      onSelect(selected);
+    }
+  };
 
   let content: React.ReactNode = (
     <Typography variant="body2">
@@ -31,6 +56,7 @@ export const FormInteractions: React.FC = function () {
         nodes={nodes}
         edges={edges}
         nodesDraggable={false}
+        onNodeClick={handleNodeClick}
         fitView
       />
     );
@@ -40,8 +66,16 @@ export const FormInteractions: React.FC = function () {
     <Box sx={styles.interactions}>
       <Box sx={styles.content}>{content}</Box>
       <Box sx={styles.details}>
-        <InteractionDetailsPanel />
+        <NodeDetails />
       </Box>
     </Box>
+  );
+};
+
+export const FormInteractions: React.FC = function () {
+  return (
+    <NodeSelectionProvider>
+      <Component />
+    </NodeSelectionProvider>
   );
 };

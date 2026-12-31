@@ -1,6 +1,7 @@
 import Box from "@mui/material/Box";
 import type { SxProps, Theme } from "@mui/material/styles";
 import { PanelTitle } from "./PanelTitle";
+import { PanelSectionHeader } from "./PanelSectionHeader";
 import { mergeSx } from "merge-sx";
 import type { RefObject } from "react";
 
@@ -16,6 +17,7 @@ export interface PanelProps
 
 interface PanelComponent extends React.FC<PanelProps> {
   Title: typeof PanelTitle;
+  SectionHeader: typeof PanelSectionHeader;
 }
 
 const Panel: PanelComponent = function ({ sx, children, ref, ...props }) {
@@ -27,5 +29,6 @@ const Panel: PanelComponent = function ({ sx, children, ref, ...props }) {
 };
 
 Panel.Title = PanelTitle;
+Panel.SectionHeader = PanelSectionHeader;
 
 export default Panel;

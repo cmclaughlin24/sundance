@@ -46,6 +46,7 @@ registerElementFactory("text", (id) => ({
   position: 0,
   rules: [],
   tags: [],
+  interactions: [],
   attributes: { ...base } satisfies TextElementAttributes,
 }));
 
@@ -58,6 +59,7 @@ registerElementFactory("number", (id) => ({
   position: 0,
   rules: [],
   tags: [],
+  interactions: [],
   attributes: { ...base } satisfies NumberElementAttributes,
 }));
 
@@ -70,6 +72,7 @@ registerElementFactory("date", (id) => ({
   position: 0,
   rules: [],
   tags: [],
+  interactions: [],
   attributes: { ...base } satisfies DateElementAttributes,
 }));
 
@@ -82,6 +85,7 @@ registerElementFactory("toggle", (id) => ({
   position: 0,
   rules: [],
   tags: [],
+  interactions: [],
   attributes: { ...base } satisfies ToggleElementAttributes,
 }));
 
@@ -94,6 +98,7 @@ registerElementFactory("checkbox", (id) => ({
   position: 0,
   rules: [],
   tags: [],
+  interactions: [],
   attributes: {
     ...base,
     isCheckedByDefault: false,
@@ -110,6 +115,7 @@ registerElementFactory("radio", (id) => ({
   position: 0,
   rules: [],
   tags: [],
+  interactions: [],
   attributes: {
     ...base,
     data: [],
@@ -126,6 +132,7 @@ registerElementFactory("select", (id) => ({
   position: 0,
   rules: [],
   tags: [],
+  interactions: [],
   attributes: {
     ...base,
     data: [],
@@ -142,6 +149,7 @@ registerElementFactory("segmented", (id) => ({
   position: 0,
   rules: [],
   tags: [],
+  interactions: [],
   attributes: { ...base, data: [] } satisfies SegmentedElementAttributes,
 }));
 
@@ -154,6 +162,7 @@ registerElementFactory("user", (id) => ({
   position: 0,
   rules: [],
   tags: [],
+  interactions: [],
   attributes: {
     ...base,
     canIncludeSelf: false,

@@ -11,7 +11,7 @@ export const InteractionNode: React.FC<NodeProps<InteractionNodeType>> =
   function ({ id, data }) {
     const { dispatch } = useFormDesignerDispatch();
 
-    const handleAddAction = (e: React.SyntheticEvent) => {
+    const handleAdd = (e: React.SyntheticEvent) => {
       e.stopPropagation();
       // TODO: Dispatch AddAction event.
       console.log(id);
@@ -30,7 +30,7 @@ export const InteractionNode: React.FC<NodeProps<InteractionNodeType>> =
           role="button"
           position={Position.Left}
           isConnectable={false}
-          onClick={handleAddAction}
+          onClick={handleRemove}
           tabIndex={0}
           aria-label={`Remove interaction to ${data.label}`}
           onKeyDown={(e) => {
@@ -38,7 +38,7 @@ export const InteractionNode: React.FC<NodeProps<InteractionNodeType>> =
               return;
             }
             e.preventDefault();
-            handleAddAction(e);
+            handleRemove(e);
           }}
         >
           <RemoveIcon sx={{ fontSize: 14, pointerEvents: "none" }} />
@@ -49,7 +49,7 @@ export const InteractionNode: React.FC<NodeProps<InteractionNodeType>> =
           role="button"
           position={Position.Right}
           isConnectable={false}
-          onClick={handleAddAction}
+          onClick={handleAdd}
           tabIndex={0}
           aria-label={`Add action to ${data.label}`}
           onKeyDown={(e) => {
@@ -57,7 +57,7 @@ export const InteractionNode: React.FC<NodeProps<InteractionNodeType>> =
               return;
             }
             e.preventDefault();
-            handleAddAction(e);
+            handleAdd(e);
           }}
         >
           <AddIcon sx={{ fontSize: 14, pointerEvents: "none" }} />

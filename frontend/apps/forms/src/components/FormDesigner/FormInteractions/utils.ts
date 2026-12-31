@@ -59,7 +59,7 @@ export function toNodes(elements: IElement[]): {
 
     for (const interaction of el.interactions) {
       nodes.push(
-        toInteractionNode(interaction, {
+        toInteractionNode(interaction, el.id, {
           x: X.INTERACTION,
           y: interactionY,
         }),
@@ -73,7 +73,7 @@ export function toNodes(elements: IElement[]): {
       let actionY = interactionY;
       for (const action of interaction.actions) {
         nodes.push(
-          toActionNode(action, {
+          toActionNode(action, el.id, interaction.id, {
             x: X.ACTION,
             y: actionY,
           }),
@@ -115,6 +115,7 @@ function toElementNode(
 
 function toInteractionNode(
   interaction: IInteraction,
+  elementId: string,
   position: XYPosition,
 ): Node<InteractionNodeData> {
   return {
@@ -124,20 +125,38 @@ function toInteractionNode(
     sourcePosition: Position.Right,
     targetPosition: Position.Left,
     position,
-    data: { label: interaction.trigger },
+    data: {
+      label: interaction.trigger,
+      selected: {
+        type: "interaction",
+        elementId,
+        interactionId: interaction.id,
+      },
+    },
   };
 }
 
 function toActionNode(
   action: Action,
+  elementId: string,
+  interactionId: string,
   position: XYPosition,
 ): Node<ActionNodeData> {
   return {
     id: action.id,
-    type: "output",
+    type: "action",
+    className: "react-flow__node-input",
     targetPosition: Position.Left,
     position,
-    data: { label: action.attributes.targetElementKey },
+    data: {
+      label: action.attributes.targetElementKey,
+      selected: {
+        type: "action",
+        elementId,
+        interactionId,
+        actionId: action.id,
+      },
+    },
   };
 }
 
